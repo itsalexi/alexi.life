@@ -1,4 +1,4 @@
-/* alexi.life home: one screen, a hero and a drawer of four folders.
+/* alexi.life home: one screen, a hero and a drawer of folders.
    Ported from the approved prototype; every selector is scoped under .alx. */
 /* theme tokens: day is the light canvas, night is Figma's dark canvas */
 .alx,
@@ -51,6 +51,7 @@ html[data-theme="dark"] .fp-zoom {
   color-scheme: dark;
 }
 .alx {
+  --gutter: max(48px, (100% - 1240px) / 2);
   --fig: #0d99ff;
   --cur: #5470ff;
   --pill: cubic-bezier(0.34, 1.8, 0.64, 1);
@@ -111,7 +112,7 @@ html[data-theme="dark"] .fp-zoom {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
-  padding: 24px 64px;
+  padding: 24px var(--gutter);
 }
 .alx .me {
   justify-self: start;
@@ -178,7 +179,8 @@ html[data-theme="dark"] .fp-zoom {
   align-items: center;
   font-size: 12.5px;
   font-weight: 500;
-  color: var(--gray2);
+  color: var(--gray);
+  font-variant-numeric: tabular-nums;
 }
 .alx .status::before {
   content: "";
@@ -209,6 +211,17 @@ html[data-theme="dark"] .fp-zoom {
 }
 .alx .hr a {
   text-decoration: none;
+}
+.alx .hr a:not(.hi):hover,
+.alx .links a:hover,
+.alx .links .mail:hover {
+  color: var(--cur);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.alx :is(header, .hero) :focus-visible {
+  outline: 2px solid var(--fig);
+  outline-offset: 4px;
 }
 .alx .hr .hi {
   height: 36px;
@@ -256,10 +269,10 @@ html[data-theme="dark"] .fp-zoom {
   transform: scale(0.96);
 }
 .alx h1 {
-  font-size: clamp(40px, min(7.8vw, 12vh), 116px);
+  font-size: clamp(40px, min(7.8vw, 11.6svh), 116px);
   font-weight: 700;
-  line-height: 1.02;
-  letter-spacing: -0.05em;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
   text-wrap: balance;
   max-width: 1180px;
 }
@@ -293,6 +306,7 @@ html[data-theme="dark"] .fp-zoom {
   bottom: calc(100% - 0.22em);
   z-index: 3;
   display: flex;
+  width: max-content;
   align-items: center;
   height: 32px;
   padding: 3px;
@@ -337,13 +351,16 @@ html[data-theme="dark"] .fp-zoom {
   padding: 0 10px 0 8px;
 }
 .alx .sel {
+  /* Keep the handles on the frame, clear of the g above and the y below. */
+  --top: 9%;
+  --bottom: -11%;
   position: relative;
   display: inline-block;
   white-space: nowrap;
 }
 .alx .sel > i {
   position: absolute;
-  inset: 0.02em -0.06em -0.04em;
+  inset: var(--top) -0.06em var(--bottom);
   border: 2px solid var(--fig);
   pointer-events: none;
 }
@@ -356,28 +373,28 @@ html[data-theme="dark"] .fp-zoom {
 }
 .alx .sel > b:nth-of-type(1) {
   left: -0.06em;
-  top: 0.02em;
+  top: var(--top);
   margin: -5px 0 0 -5px;
 }
 .alx .sel > b:nth-of-type(2) {
   right: -0.06em;
-  top: 0.02em;
+  top: var(--top);
   margin: -5px -5px 0 0;
 }
 .alx .sel > b:nth-of-type(3) {
   left: -0.06em;
-  bottom: -0.04em;
+  bottom: var(--bottom);
   margin: 0 0 -5px -5px;
 }
 .alx .sel > b:nth-of-type(4) {
   right: -0.06em;
-  bottom: -0.04em;
+  bottom: var(--bottom);
   margin: 0 -5px -5px 0;
 }
 .alx .sel > em {
   position: absolute;
   left: -0.06em;
-  bottom: -0.04em;
+  bottom: var(--bottom);
   transform: translateY(calc(100% + 10px));
   background: var(--fig);
   color: #fff;
@@ -391,24 +408,45 @@ html[data-theme="dark"] .fp-zoom {
 }
 .alx .para {
   /* clears the "Headline" chip hanging under the selection box */
-  margin-top: clamp(48px, 6vh, 60px);
-  max-width: 820px;
-  font-size: clamp(16px, min(1.7vw, 2.7vh), 24px);
+  margin-top: clamp(54px, 7svh, 68px);
+  max-width: 46em;
+  font-size: clamp(18px, min(1.65vw, 2.6svh), 23px);
   font-weight: 500;
-  line-height: 1.55;
+  line-height: 1.78;
   letter-spacing: -0.018em;
   color: var(--gray);
-  text-wrap: pretty;
+  text-wrap: balance;
+}
+.alx .now,
+.alx .previous > span {
+  display: inline-block;
+  white-space: nowrap;
+}
+.alx .previous {
+  display: inline-block;
+}
+.alx .previous::before {
+  content: "";
+  display: inline-block;
+  margin: 0 0.85em 0 0.6em;
+  height: 1em;
+  width: 1px;
+  background: var(--line);
+  vertical-align: -0.12em;
 }
 .alx .para strong {
+  display: block;
   color: var(--ink);
-  font-weight: 500;
+  font-weight: 600;
+  margin-bottom: 0.3em;
 }
 .alx .pill {
   display: inline-flex;
+  text-decoration: none;
   align-items: center;
   gap: 0.3em;
   height: 1.42em;
+  font-size: 0.91em;
   padding: 0 0.5em 0 0.2em;
   border-radius: 999px;
   vertical-align: -0.12em;
@@ -424,6 +462,11 @@ html[data-theme="dark"] .fp-zoom {
   border-radius: 50%;
   object-fit: cover;
 }
+.alx .now .pill {
+  box-shadow:
+    inset 0 0 0 1px rgb(89 52 28 / 15%),
+    0 2px 3px rgb(89 52 28 / 6%);
+}
 .alx .pill:hover {
   transform: scale(1.07) rotate(-2deg);
 }
@@ -431,7 +474,7 @@ html[data-theme="dark"] .fp-zoom {
   transform: scale(1.07) rotate(2deg);
 }
 .alx .links {
-  margin-top: clamp(12px, 3vh, 28px);
+  margin-top: clamp(16px, 3svh, 32px);
   display: flex;
   gap: 24px;
   align-items: center;
@@ -439,16 +482,34 @@ html[data-theme="dark"] .fp-zoom {
   font-weight: 500;
 }
 .alx .links a {
-  text-decoration: none;
-  border-bottom: 1.5px solid var(--line);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 26%, transparent);
+  text-underline-offset: 0.25em;
+}
+.alx .links a[target="_blank"]::after {
+  content: "↗";
+  margin-left: 0.18em;
+  font-size: 0.88em;
+  color: var(--gray);
 }
 .alx .links .mail {
-  font:
-    500 13px ui-monospace,
-    "SF Mono",
-    Menlo,
-    monospace;
-  color: var(--gray2);
+  color: var(--text2);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+/* A pair of stacked sheets for the one contact that copies on click. */
+.alx .links .mail::after {
+  content: "";
+  width: 9px;
+  height: 11px;
+  margin: -3px 0 0 3px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  color: var(--gray);
+  box-shadow:
+    -3px 3px 0 -1px var(--bg),
+    -3px 3px 0 currentColor;
 }
 
 /* drawer: each folder is ONE piece (its tab is attached to its body) */
@@ -485,7 +546,7 @@ html[data-theme="dark"] .fp-zoom {
   position: absolute;
   top: 0;
   height: 48px;
-  padding: 0 22px;
+  padding: 0 clamp(14px, 6vw - 40px, 22px);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -562,7 +623,7 @@ html[data-theme="dark"] .fp-zoom {
   background: var(--c);
   transition: box-shadow 0.45s ease-out;
 }
-/* one shadow, not four stacked: only the folder that's out and the front of the drawer cast one */
+/* Only the folder that's out and the front of the drawer cast a shadow. */
 .alx .unit.is-open .body::before {
   box-shadow: 0 -16px 40px -26px rgba(0, 0, 0, 0.3);
 }
@@ -751,7 +812,7 @@ html[data-theme="dark"] .fp-zoom {
 .alx .papers {
   position: absolute;
   right: 30px;
-  width: 38%;
+  width: min(38%, 100% - 670px);
   top: -7px;
   height: 30px;
   z-index: -1;
@@ -847,7 +908,7 @@ html[data-theme="dark"] .fp-zoom {
   opacity: 1;
   transform: none;
 }
-@media (hover: none) {
+@media (hover: none), (prefers-reduced-motion: reduce) {
   .alx .mp {
     display: none;
   }
@@ -1524,7 +1585,9 @@ html[data-theme="dark"] .alx .cap .live {
     "SF Mono",
     Menlo,
     monospace;
-  color: var(--gray2);
+  color: var(--gray);
+  border-left: 1px solid var(--line);
+  padding-left: 24px;
 }
 .alx .kb kbd {
   font: inherit;
@@ -1570,6 +1633,14 @@ html[data-theme="dark"] .alx .cap .live {
 }
 
 /* ---------- tablet + phone ---------- */
+@media (max-width: 900px), (max-height: 600px) {
+  .alx .print {
+    width: 104px;
+    right: 14px;
+    top: -56px;
+    border-width: 4px;
+  }
+}
 @media (max-width: 900px) {
   .alx header {
     padding: 18px 20px;
@@ -1586,8 +1657,14 @@ html[data-theme="dark"] .alx .cap .live {
     inset: 60px 20px 92px;
   }
   .alx .para {
-    font-size: clamp(15px, 4.1vw, 19px);
-    margin-top: clamp(46px, 6vh, 56px); /* clears the Headline chip */
+    font-size: clamp(17px, 2.6vw, 19px);
+    margin-top: clamp(46px, 6svh, 56px);
+  }
+  .alx .previous {
+    display: block;
+  }
+  .alx .previous::before {
+    display: none;
   }
   .alx .links {
     gap: 16px;
@@ -1595,23 +1672,20 @@ html[data-theme="dark"] .alx .cap .live {
     justify-content: center;
     font-size: 14px;
   }
+  .alx .kb {
+    padding-left: 16px;
+  }
   .alx .col {
     width: calc(100% - 20px);
   }
   .alx .tab {
-    padding: 0 14px;
+    padding: 0 clamp(8px, 6vw - 28px, 14px);
     font-size: 14px;
     gap: 6px;
   }
-  .alx .print {
-    width: 104px;
-    right: 14px;
-    top: -56px;
-    border-width: 4px;
-  }
   .alx .papers {
     right: 12px;
-    width: 30%;
+    width: min(30%, 100% - 510px);
   }
   .alx .body {
     padding: 10px 10px 0;
@@ -1642,33 +1716,17 @@ html[data-theme="dark"] .alx .cap .live {
   .alx .print,
   .alx .papers {
     visibility: hidden;
-  } /* no room beside four tabs on a phone; the photo shows once a folder opens */
+  } /* Keep the full width of the drawer for tabs on phones. */
   /* hero: wider margins, smaller type, more air between lines */
   .alx header {
     padding: 16px 22px;
-  }
-  .alx .hero {
-    inset: 64px 26px 100px;
-  }
-  .alx h1 {
-    font-size: clamp(40px, 12.4vw, 52px);
-    line-height: 1.04;
   }
   .alx .sel > em {
     font-size: 11px;
     padding: 2px 6px;
   }
-  .alx .para {
-    font-size: 16px;
-    line-height: 1.85;
-    margin-top: 42px;
-  }
   .alx .pill {
     height: 1.48em;
-  }
-  .alx .links {
-    margin-top: 26px;
-    gap: 22px;
   }
   /* drawer */
   .alx .drawer {
@@ -1681,7 +1739,9 @@ html[data-theme="dark"] .alx .cap .live {
     display: none;
   }
   .alx .tab {
-    padding: 0 13px;
+    border-radius: 11px 11px 0 0;
+    padding: 0 clamp(6px, 8vw - 19px, 18px);
+    font-size: clamp(12px, 3.6vw, 14px);
   }
   .alx .body {
     padding: 8px 8px 0;
@@ -1764,14 +1824,6 @@ html[data-theme="dark"] .alx .cap .live {
     gap: 14px;
     font-size: 13px;
   }
-  .alx .hero {
-    left: 18px;
-    right: 18px;
-  }
-  .alx .tab {
-    padding: 0 10px;
-    font-size: 13px;
-  }
 }
 /* landscape phones: little height, so tighten the hero and let the drawer sit lower */
 @media (min-width: 601px) and (max-height: 520px) {
@@ -1784,11 +1836,12 @@ html[data-theme="dark"] .alx .cap .live {
     bottom: 70px;
   }
   .alx h1 {
-    font-size: min(7vw, 13svh);
+    font-size: min(6.5vw, 12svh);
   }
   .alx .para {
-    margin-top: 14px;
+    margin-top: 18px;
     font-size: 15px;
+    line-height: 1.58;
   }
   .alx .sel > em {
     display: none;
@@ -1886,25 +1939,38 @@ html[data-theme="dark"] .alx .cap .live {
     inset: 60px 22px 96px;
   }
   .alx h1 {
-    font-size: clamp(42px, min(13.4vw, 8.4svh), 60px);
-    line-height: 1.02;
+    font-size: clamp(40px, min(13.4vw, 8.4svh), 60px);
+    line-height: 1.2;
+  }
+  .alx .hpin {
+    font-size: 12px;
   }
   .alx .br-sm {
     display: inline;
   }
   .alx .para {
-    margin-top: clamp(44px, 7svh, 60px);
-    max-width: 31ch;
+    margin-top: clamp(44px, 6.5svh, 56px);
+    max-width: 36ch;
     font-size: 16.5px;
-    line-height: 1.62;
+    line-height: 1.8;
+  }
+  .alx .para strong {
+    line-height: 1.4;
+    margin-bottom: 0.4em;
   }
   .alx .pill {
     font-size: 15.5px;
   }
   .alx .links {
-    margin-top: clamp(22px, 4.5svh, 36px);
-    gap: 22px;
+    margin-top: clamp(16px, 3svh, 28px);
+    gap: clamp(12px, 5vw, 22px);
     font-size: 15px;
+  }
+  .alx .links a {
+    line-height: 2.8;
+  }
+  .alx .links a[target="_blank"]::after {
+    display: none;
   }
   .alx .links .mail,
   .alx .links .kb {
@@ -1923,20 +1989,27 @@ html[data-theme="dark"] .alx .cap .live {
   }
   .alx .para {
     font-size: 15.5px;
-    line-height: 1.55;
+    line-height: 1.72;
     margin-top: clamp(40px, 6svh, 46px);
   }
   .alx .pill {
     font-size: 14.5px;
   }
 }
-/* the smallest phones (SE 1st gen): keep the three past companies on one line, give the headline room */
+/* Keep the contact links on one row even on a 320px phone. */
 @media (max-width: 360px) {
+  .alx .status {
+    font-size: 11.5px;
+  }
+  .alx .links {
+    gap: 14px;
+    font-size: 14px;
+  }
   .alx .para {
     font-size: 15px;
   }
   .alx .pill {
-    font-size: 14px;
+    font-size: clamp(13px, 4vw, 14px);
   }
 }
 @media (max-width: 600px) and (max-height: 600px) {
@@ -1944,13 +2017,67 @@ html[data-theme="dark"] .alx .cap .live {
     top: 64px;
   }
   .alx h1 {
-    font-size: min(12.6vw, 7.2svh);
+    font-size: min(12.6vw, 6.9svh);
   }
   .alx .sel > em {
     display: none;
   }
   .alx .para {
-    margin-top: 28px;
+    margin-top: 20px;
+  }
+}
+
+/* Save room for the photo note above the headline on very short screens. */
+@media (orientation: portrait) and (max-height: 540px) {
+  .alx .hero {
+    inset: 70px 16px;
+  }
+  .alx .para {
+    margin-top: 15px;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .alx .links {
+    margin-top: 8px;
+  }
+  .alx .links a {
+    line-height: 2;
+  }
+}
+@media (min-width: 601px) and (min-height: 521px) and (max-height: 600px) {
+  .alx .hero {
+    inset-block: 88px 72px;
+  }
+}
+
+/* A phone turned sideways has room for one line of title and no tall stack. */
+@media (orientation: landscape) and (max-height: 440px) {
+  .alx .hero {
+    inset: 72px 16px 68px;
+  }
+  .alx h1 {
+    font-size: min(5.6vw, 11svh);
+  }
+  .alx .br-sm {
+    display: none;
+  }
+  .alx .para {
+    max-width: none;
+    margin-top: 16px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .alx .para strong {
+    margin-bottom: 0;
+  }
+  .alx .pill {
+    font-size: 13px;
+  }
+  .alx .links {
+    margin-top: 8px;
+  }
+  .alx .links a {
+    line-height: 1.6;
   }
 }
 
@@ -2085,7 +2212,7 @@ html[data-preloader-ready="false"] .alx .drawer {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 24px 64px;
+  padding: 24px var(--gutter);
   min-height: 92px;
 }
 .alx .hello-time {

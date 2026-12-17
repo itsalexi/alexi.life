@@ -22,10 +22,10 @@ const pagePresets = {
   projects: {
     title: "Things I’ve built",
     description:
-      "Campus tools, small apps, event sites, and experiments by Alexi Canamo.",
+      "Snowsy, Hati, walkthrough, Pilot and other projects by Alexi Canamo.",
     eyebrow: "projects",
-    image: "/images/projects/hati-featured.webp",
-    imagePosition: "center",
+    image: "/images/home/alexi-press.webp",
+    imagePosition: "top",
   },
   blog: {
     title: "Writing",

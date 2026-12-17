@@ -198,17 +198,17 @@ export const SECTIONS = [
     chapter: "Work",
     say: "what i’m working on now",
     mono: "2025 → now",
-    title: "Building AI products at Casper.",
+    title: "Building AI products at Ode with Anthropic.",
     line: "Before that, fintech at NextPay and compliance at Swarm.",
     link: { label: "See the work", href: "/?folder=work" },
     words: { x: 60, y: 60, w: 600 },
     logos: [
       {
-        name: "Casper Studios",
+        name: "Ode with Anthropic",
         when: "Now",
-        src: "/images/home/casper.jpg",
-        bg: "linear-gradient(120deg,#6d2cf5,#d63af0)",
-        href: "/work/casper-studios",
+        src: "/images/logos/ode.png",
+        bg: "#faf9f7",
+        href: "/work/ode",
         pin: "building here now",
       },
       {
@@ -418,7 +418,7 @@ export const TOUR = SECTIONS.map((s) => s.id);
 
 // the short bio, for event organizers and anyone introducing Alexi (copied from the end card)
 export const BIO =
-  "Alexi Cañamo is a 19-year-old product and AI engineer in Manila, studying Computer Science at Ateneo de Manila University as a DOST Merit Scholar. He builds AI products at Casper Studios and is part of StellarPH’s PH100 2026, the annual list of the brightest minds under 30 in the Philippines. Before Casper, he shipped at NextPay (YC W21), Swarm and Bytespace. His work includes Ateneo’s QPI Calculator and Enlistment Helper, Hati, Bluefolio and Subtext.";
+  "Alexi Cañamo is a 19-year-old product and AI engineer in Manila, studying Computer Science at Ateneo de Manila University as a DOST Merit Scholar. He builds AI products at Ode with Anthropic and is part of StellarPH’s PH100 2026, the annual list of the brightest minds under 30 in the Philippines. Previously, he worked at NextPay (YC W21), Swarm and Bytespace. His projects include Snowsy, Hati, Bluefolio and the open-source developer tools walkthrough and Pilot.";
 
 export const WORLD = { w: 5700, h: 2750 };
 

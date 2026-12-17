@@ -3,7 +3,7 @@ export const siteConfig = {
   title: "Alexi Canamo - Founder & Product Engineer",
   url: "https://alexi.life",
   description:
-    "Alexi Canamo is a 19-year-old founder and product engineer in Manila building student tools, startup software, and community products people use.",
+    "Alexi Canamo is a product and AI engineer in Manila, currently at Ode with Anthropic and previously at NextPay. Explore Snowsy, Hati and his developer tools.",
   ogImage: "/og-image.png",
   twitterHandle: "@alexicanamo",
 };

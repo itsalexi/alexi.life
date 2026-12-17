@@ -25,7 +25,7 @@ export async function generateMetadata({ params }) {
   const exp = findExperience(role.experience);
   return createMetadata({
     title: `${role.title} · ${role.meta}`,
-    description: exp?.summary || role.line,
+    description: exp?.summary || role.summary || role.line,
     path: `/work/${slug}`,
   });
 }
@@ -48,7 +48,7 @@ export default async function WorkPage({ params }) {
   };
   // the summary leads, then what shipped
   const body = [
-    exp?.summary || role.line,
+    exp?.summary || role.summary || role.line,
     exp?.details?.length
       ? `## What I did\n\n${exp.details.map((d) => `- ${d}`).join("\n")}`
       : null,
@@ -64,7 +64,7 @@ export default async function WorkPage({ params }) {
       item={item}
       next={found.next}
       heroLogo={{ logo: role.logo, bg: role.bg, wide: Boolean(role.wide) }}
-      links={role.related ? [role.related] : []}
+      links={[role.ext ?? role.related].filter(Boolean)}
       chips={(exp?.skills || []).slice(0, 4)}
     >
       <FrameMarkdown content={body} headings={extractMarkdownHeadings(body)} />

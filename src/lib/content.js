@@ -24,7 +24,7 @@ export function loadFrontmatter(folder) {
     });
 }
 
-// The four home folders, built from everything in src/content. Each file carries its picture's
+// The home folders include curated work and press. Each file carries its picture's
 // real shape (`ratio`), so frames and thumbnails show it whole instead of one fixed crop.
 export async function loadHomeFolders() {
   const folders = buildHomeFolders({

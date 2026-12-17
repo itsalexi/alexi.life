@@ -38,13 +38,21 @@ test("an obsolete load cannot settle a newly mounted scene", async () => {
 
 test("reports load failure immediately and settles each generation once", async () => {
   const settle = beginSceneLoad("moonlit");
-  const waiting = waitForSceneReady("/about");
+  const waiting = waitForSceneReady("/security");
   settle("fallback");
   settle("ready");
   assert.deepEqual(await waiting, { status: "fallback" });
-  assert.deepEqual(await waitForSceneReady("/projects"), {
+  assert.deepEqual(await waitForSceneReady("/contact"), {
     status: "fallback",
   });
+});
+
+test("About and portfolio detail pages are ready without the moonlit scene", async () => {
+  const settle = beginSceneLoad("moonlit");
+  settle("fallback");
+  for (const path of ["/about", "/projects/snowsy", "/work/ode"]) {
+    assert.deepEqual(await waitForSceneReady(path), { status: "ready" });
+  }
 });
 
 test("aborting one subscriber does not cancel another or poison readiness", async () => {

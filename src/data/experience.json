@@ -81,9 +81,9 @@
           "type": "work",
           "title": "Software Engineer Intern",
           "company": "NextPay (YC W21)",
-          "duration": "Sep 2025 – Present",
+          "duration": "2025 – 2026",
           "location": "Remote",
-          "summary": "Shipping SME dashboard and acquisition work for a YC-backed fintech; helped cut manual processing by 75%.",
+          "summary": "I built dashboard features for small businesses and helped cut manual processing by 75%.",
           "details": [
             "Built and launched a production marketing site for acquisition experiments with the marketing team.",
             "With 5+ engineers, shipped SME dashboard features for money-movement and onboarding workflows.",
@@ -108,10 +108,7 @@
             "Built an internal registration system that made event check-ins 75% faster across MISA events.",
             "Helped more student developers move from tutorials into shipped org tools."
           ],
-          "skills": [
-            "Project Management",
-            "Training and Development"
-          ]
+          "skills": ["Project Management", "Training and Development"]
         },
         {
           "type": "leadership",
@@ -230,11 +227,7 @@
             "Matched the site layout and navigation to the event theme and TEDx brand standards.",
             "Shipped a responsive site that made speakers, schedule, tickets, and event details easy to find."
           ],
-          "skills": [
-            "Front-End Development",
-            "HTML",
-            "Web Design"
-          ]
+          "skills": ["Front-End Development", "HTML", "Web Design"]
         }
       ]
     }

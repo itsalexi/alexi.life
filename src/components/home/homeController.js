@@ -23,7 +23,6 @@ const TUCK = spring(260, 29); // photo + papers slipping into the folder
 const ZOOM = spring(150, 24.5); // canvas camera: a glide, no bounce
 const PEEK_CLOSED = 66;
 const TUCKED = 96; // far enough down that no edge of the photo shows above the folder
-const FRONT = 3;
 
 const esc = (value) =>
   String(value ?? "").replace(
@@ -67,6 +66,7 @@ export function mountHome(root, { folders, email, navigate }) {
 
   const col = $(".col");
   const units = [...root.querySelectorAll(".unit")];
+  const FRONT = units.length - 1;
   const tabs = units.map((u) => u.querySelector(".tab"));
   const bodies = units.map((u) => u.querySelector(".body"));
   const $b = (i, q) => bodies[i].querySelector(q);
@@ -82,17 +82,32 @@ export function mountHome(root, { folders, email, navigate }) {
   const baseY = () => col.offsetHeight - PEEK_CLOSED;
 
   const layoutTabs = () => {
-    let x = innerWidth < 600 ? 10 : 24;
-    for (const t of tabs) {
-      t.style.left = `${x}px`;
-      x += t.offsetWidth + 6;
-    }
+    const compact = innerWidth <= 600;
+    const widths = tabs.map((tab) => tab.offsetWidth);
+    const free = Math.max(
+      0,
+      col.clientWidth - widths.reduce((a, b) => a + b, 0),
+    );
+    const inset = Math.min(compact ? 6 : 24, free / (tabs.length + 1));
+    const gap = Math.min(
+      compact ? 4 : 6,
+      (free - 2 * inset) / Math.max(1, tabs.length - 1),
+    );
+    let x = inset;
+    tabs.forEach((tab, i) => {
+      tab.style.left = `${x}px`;
+      x += widths[i] + gap;
+    });
   };
 
   // stacking: the folder that's out is on top; in the drawer, the front one is next, then the rest
   const zs = () =>
     units.forEach((u, i) => {
-      u.classList.toggle("front-of-drawer", i === (open === FRONT ? 2 : FRONT));
+      u.classList.toggle(
+        "front-of-drawer",
+        i === (open === FRONT ? FRONT - 1 : FRONT),
+      );
+      bodies[i].inert = i !== open;
       u.style.zIndex = i === open ? 2 : 10 + i;
       u.classList.toggle("is-open", i === open);
       tabs[i].setAttribute("aria-selected", String(i === open));
@@ -176,7 +191,7 @@ export function mountHome(root, { folders, email, navigate }) {
     await d.finished;
     if (!alive) return;
     busy = false;
-    if (cv[i].el.offsetParent)
+    if (cv[i].el?.offsetParent)
       hint(
         "zoom-in",
         () => cv[i].frames[1] ?? cv[i].frames[0],
@@ -198,6 +213,7 @@ export function mountHome(root, { folders, email, navigate }) {
     root.classList.remove("open");
     // keep its place in the stack (behind the drawer's tabs) on the way down; restack once it's home
     units[i].classList.remove("is-open");
+    bodies[i].inert = true;
     tabs[i].setAttribute("aria-selected", "false");
     const d = animate(units[i], { y: baseY() }, DRAWER_BACK);
     await d.finished;
@@ -229,6 +245,7 @@ export function mountHome(root, { folders, email, navigate }) {
     units.forEach((u, k) => {
       u.style.zIndex = k === j ? 3 : k === i ? 2 : 10 + k;
       u.classList.toggle("is-open", k === j);
+      bodies[k].inert = k !== j;
       tabs[k].setAttribute("aria-selected", String(k === j));
     });
     tuckInstant(j);
@@ -359,6 +376,7 @@ export function mountHome(root, { folders, email, navigate }) {
   // past the window.
   function layoutCanvas(i) {
     const c = cv[i];
+    if (!c.el) return;
     const W = c.el.clientWidth;
     const H = c.el.clientHeight;
     const n = c.frames.length;
@@ -610,6 +628,9 @@ export function mountHome(root, { folders, email, navigate }) {
     if (k >= 0)
       hint("flip", () => c.cap.querySelector(".hint"), "← → to flip through");
     c.at = k;
+    const returnFocus = k < 0 && c.cap.contains(document.activeElement);
+    c.cap.inert = k < 0;
+    if (returnFocus) c.frames[0].focus({ preventScroll: true });
     c.el.classList.toggle("zoomed", k >= 0);
     c.frames.forEach((fr, j) => {
       fr.classList.toggle("on", j === k);
@@ -651,7 +672,12 @@ export function mountHome(root, { folders, email, navigate }) {
         );
       });
     }
-    if (k >= 0 && c.folder.items[k].ext?.href?.startsWith("http"))
+    if (
+      k >= 0 &&
+      c.folder.items[k].facts?.some(
+        ([key, value]) => key === "Status" && value === "Live",
+      )
+    )
       hint("live", () => c.cap.querySelector(".ext"), "try it, it’s live");
     // pins land the first time you see their frame up close
     const pin = k >= 0 && c.frames[k].querySelector(".pin");
@@ -665,8 +691,13 @@ export function mountHome(root, { folders, email, navigate }) {
 
   function resetCanvas(i) {
     const c = cv[i];
+    if (!c.el) {
+      $b(i, ".sheet").scrollTop = 0;
+      return;
+    }
     c.at = -1;
     c.pan = 0;
+    c.cap.inert = true;
     c.el.classList.remove("zoomed");
     for (const fr of c.frames) fr.classList.remove("on");
     c.cap.classList.remove("on");
@@ -676,6 +707,7 @@ export function mountHome(root, { folders, email, navigate }) {
   }
 
   cv.forEach((c, i) => {
+    if (!c.el) return;
     on(
       c.el,
       "wheel",
@@ -847,39 +879,37 @@ export function mountHome(root, { folders, email, navigate }) {
     });
   });
   on($(".hero"), "click", (e) => {
-    if (open < 0 || e.target.closest("[data-open]")) return;
+    if (open < 0) return;
+    e.preventDefault();
     if (busy) queued = open;
     else closeF();
   });
-  for (const b of root.querySelectorAll("[data-open]")) {
-    on(b, "click", (e) => {
-      e.stopPropagation();
-      onTab(Number(b.dataset.open));
-    });
-  }
   on(window, "keydown", (e) => {
     if (e.target.closest?.("input, textarea")) return;
-    const c = open >= 0 && cv[open].el.offsetParent ? cv[open] : null;
+    const c = open >= 0 && cv[open].el?.offsetParent ? cv[open] : null;
     if (c && c.at >= 0 && !busy) {
       const n = c.frames.length;
       if (e.key === "Escape") return zoomTo(open, -1);
       if (e.key === "ArrowRight" || e.key === "ArrowLeft")
         return zoomTo(open, (c.at + (e.key === "ArrowRight" ? 1 : n - 1)) % n);
     }
-    if (
-      c &&
-      c.at < 0 &&
-      !busy &&
-      e.key === "Enter" &&
-      !e.target.closest?.("button, a")
-    )
-      return zoomTo(open, 0);
+    if (c && c.at < 0 && !busy && !e.target.closest?.("button, a")) {
+      const frame = e.target.closest?.(".frame");
+      if (e.key === "Enter" || (frame && e.key === " ")) {
+        e.preventDefault();
+        zoomTo(open, Number(frame?.dataset.k ?? 0));
+        c.cap.querySelector(".go")?.focus({ preventScroll: true });
+        return;
+      }
+    }
     if (e.key === "Escape" && open >= 0) onTab(open);
-    if (open >= 0 && (e.key === "ArrowRight" || e.key === "ArrowLeft"))
-      onTab(
+    if (open >= 0 && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+      const next =
         (open + (e.key === "ArrowRight" ? 1 : folders.length - 1)) %
-          folders.length,
-      );
+        folders.length;
+      if (tabs.includes(e.target)) tabs[next].focus({ preventScroll: true });
+      onTab(next);
+    }
   });
   on(window, "resize", () => {
     if (busy) return;
@@ -1428,7 +1458,7 @@ export function mountHome(root, { folders, email, navigate }) {
       // a folder may already be open (deep link): then these point at things that aren't there
       hint("tabs", () => (open < 0 ? tabs[1] : null), "open a folder");
       hint(
-        "casper",
+        "ode",
         () => (open < 0 ? root.querySelector(".hero .pill") : null),
         "where I’m building now",
       );

@@ -1,6 +1,14 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  /* config options here */
+  async redirects() {
+    return [
+      {
+        source: "/work/casper-studios",
+        destination: "/work/ode",
+        permanent: true,
+      },
+    ];
+  },
   reactCompiler: true,
   images: {
     unoptimized: true,

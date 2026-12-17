@@ -47,6 +47,8 @@ export const metadata = {
     "DOST Scholar",
     "MISA",
     "Swarm",
+    "Ode with Anthropic",
+    "Snowsy",
     "NextPay",
     "Sip & Scale",
     "Hati app",

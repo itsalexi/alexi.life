@@ -9,42 +9,10 @@ import { softEnter } from "../../lib/canvas-nav";
 import { beginSceneLoad } from "../../lib/sceneReadiness";
 import ThemeToggle from "../frame/ThemeToggle";
 import { mountHome } from "./homeController";
+import PressContent from "./PressContent";
 import "./home.css";
 
 const pad = (n) => String(n).padStart(2, "0");
-
-const PILLS = [
-  {
-    name: "Casper Studios",
-    tip: "AI engineering · now",
-    logo: "/images/home/casper.jpg",
-    bg: "linear-gradient(120deg,#6d2cf5,#d63af0)",
-    ink: "#fff",
-  },
-  {
-    name: "NextPay",
-    tip: "software engineering · 2025–26",
-    logo: "/images/logos/nextpay.webp",
-    bg: "#5470ff",
-    ink: "#fff",
-    alt: true,
-  },
-  {
-    name: "Swarm",
-    tip: "software engineering · 2026",
-    logo: "/images/logos/swarm.webp",
-    bg: "#0b0b18",
-    ink: "#fff",
-  },
-  {
-    name: "Bytespace",
-    tip: "product engineering · 2026",
-    logo: "/images/logos/bytespace.webp",
-    bg: "#f1ead9",
-    ink: "#1d1d1f",
-    alt: true,
-  },
-];
 
 // the contact screen; each row borrows a folder color on hover
 const CHANNELS = [
@@ -85,19 +53,18 @@ const CHANNELS = [
   },
 ];
 
-function Pill({ pill }) {
+function Pill({ role, alt }) {
   return (
-    <button
-      type="button"
-      className={pill.alt ? "pill alt" : "pill"}
-      data-open="0"
+    <Link
+      href={role.href}
+      className={alt ? "pill alt" : "pill"}
       data-cur=""
-      data-tip={pill.tip}
-      style={{ "--b": pill.bg, "--i": pill.ink }}
+      data-tip={`${role.meta} · ${role.when}`}
+      style={{ "--b": role.bg, "--i": role.ink }}
     >
-      <Image src={pill.logo} alt="" width={40} height={40} />
-      {pill.name}
-    </button>
+      <Image src={role.logo} alt="" width={40} height={40} />
+      {role.title}
+    </Link>
   );
 }
 
@@ -142,26 +109,49 @@ function FrameMedia({ item, className, sizes, cover }) {
   }
   return (
     <div className={className} style={style}>
-      <Image src={item.img} alt="" fill sizes={sizes} />
+      <Image
+        src={item.img}
+        alt=""
+        fill
+        sizes={sizes}
+        style={
+          item.frameColor
+            ? { objectFit: "contain", background: item.frameColor }
+            : undefined
+        }
+      />
     </div>
   );
 }
 
 function Folder({ folder }) {
   const lead = folder.items[0];
+  const press = folder.name === "Press";
+  const id = folder.name.toLowerCase();
   return (
-    <div className="unit" style={{ "--c": folder.color, "--k": folder.ink }}>
+    <div
+      className={press ? "unit press-folder" : "unit"}
+      style={{ "--c": folder.color, "--k": folder.ink }}
+    >
       <button
         type="button"
         className="tab"
         role="tab"
+        id={`${id}-tab`}
+        aria-controls={`${id}-panel`}
         aria-selected="false"
         data-cur={folder.chat}
       >
         {folder.name}
-        <small>{pad(folder.items.length)}</small>
+        <small aria-hidden="true">{pad(folder.items.length)}</small>
       </button>
-      <div className="body">
+      <div
+        className="body"
+        id={`${id}-panel`}
+        role="tabpanel"
+        aria-labelledby={`${id}-tab`}
+        inert
+      >
         <div className="papers" aria-hidden="true">
           <i />
           <i />
@@ -176,7 +166,9 @@ function Folder({ folder }) {
         <div className="band">
           <span className="blurb">{folder.blurb}</span>
           <span className="end">
-            <span className="files">{pad(folder.items.length)} FILES</span>
+            <span className="files">
+              {folder.countLabel ?? `${pad(folder.items.length)} FILES`}
+            </span>
             <button type="button" className="x" aria-label="Close folder">
               ✕
             </button>
@@ -184,78 +176,88 @@ function Folder({ folder }) {
         </div>
         <div className="sheet">
           <div className="inner">
-            <div className="canvas">
-              <div className="world">
-                {folder.items.map((item, k) => (
-                  // biome-ignore lint/a11y/useSemanticElements: a frame holds block content (label, image, pin); the controller handles click and Enter.
-                  <div
-                    key={item.title}
-                    className="frame"
-                    data-k={k}
-                    data-r={shape(item)}
-                    role="button"
-                    tabIndex={-1}
-                    aria-label={`${item.title}, ${item.meta}`}
-                  >
-                    <div className="fn">
-                      <span>{item.title}</span>
-                      <span>{item.res || item.when}</span>
-                    </div>
-                    <FrameMedia
-                      item={item}
-                      className="fb"
-                      sizes="(max-width: 900px) 90vw, 60vw"
-                      cover
-                    />
-                    <div className="ol">
-                      <b />
-                      <b />
-                      <b />
-                      <b />
-                    </div>
-                    <span className="dim" />
-                    {item.note ? (
-                      <span className="pin">
-                        <Image
-                          src="/avatar.webp"
-                          alt=""
-                          width={52}
-                          height={52}
+            {press ? (
+              <PressContent items={folder.items} />
+            ) : (
+              <>
+                <div className="canvas">
+                  <div className="world">
+                    {folder.items.map((item, k) => (
+                      // biome-ignore lint/a11y/useSemanticElements: a frame holds block content (label, image, pin); the controller handles click and Enter.
+                      <div
+                        key={item.title}
+                        className="frame"
+                        data-k={k}
+                        data-r={shape(item)}
+                        role="button"
+                        tabIndex={k === 0 ? 0 : -1}
+                        aria-label={`${item.title}, ${item.meta}`}
+                      >
+                        <div className="fn">
+                          <span>{item.title}</span>
+                          <span>{item.res || item.when}</span>
+                        </div>
+                        <FrameMedia
+                          item={item}
+                          className="fb"
+                          sizes="(max-width: 900px) 90vw, 60vw"
+                          cover
                         />
-                        <em>{item.note}</em>
-                      </span>
-                    ) : null}
-                  </div>
-                ))}
-              </div>
-              <div className="cap" />
-              <button type="button" className="zoom">
-                100%
-              </button>
-            </div>
-            <div className="grid">
-              <div className="rest-list">
-                {folder.items.map((item) => (
-                  <Link key={item.title} className="row" href={item.href}>
-                    <FrameMedia item={item} className="thumb" sizes="90vw" />
-                    <div>
-                      <p className="t">
-                        <b>{item.title}.</b> {item.line}
-                      </p>
-                      <div className="rm">
-                        {item.res ? (
-                          <>
-                            <span>{item.res}</span>·
-                          </>
+                        <div className="ol">
+                          <b />
+                          <b />
+                          <b />
+                          <b />
+                        </div>
+                        <span className="dim" />
+                        {item.note ? (
+                          <span className="pin">
+                            <Image
+                              src="/avatar.webp"
+                              alt=""
+                              width={52}
+                              height={52}
+                            />
+                            <em>{item.note}</em>
+                          </span>
                         ) : null}
-                        <span>{item.meta}</span>
-                        <span className="when">{item.when}</span>
                       </div>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
+                    ))}
+                  </div>
+                  <div className="cap" inert />
+                  <button type="button" className="zoom">
+                    100%
+                  </button>
+                </div>
+                <div className="grid">
+                  <div className="rest-list">
+                    {folder.items.map((item) => (
+                      <Link key={item.title} className="row" href={item.href}>
+                        <FrameMedia
+                          item={item}
+                          className="thumb"
+                          sizes="90vw"
+                        />
+                        <div>
+                          <p className="t">
+                            <b>{item.title}.</b> {item.line}
+                          </p>
+                          <div className="rm">
+                            {item.res ? (
+                              <>
+                                <span>{item.res}</span>·
+                              </>
+                            ) : null}
+                            <span>{item.meta}</span>
+                            <span className="when">{item.when}</span>
+                          </div>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -266,6 +268,8 @@ function Folder({ folder }) {
 export default function HomeScreen({ folders }) {
   const rootRef = useRef(null);
   const router = useRouter();
+  const work = folders.find((folder) => folder.name === "Work").items;
+  const roles = Object.fromEntries(work.map((role) => [role.slug, role]));
   // back from About: the hero and folders start hidden and rise in (see mountHome)
   const [entering] = useState(softEnter);
 
@@ -346,9 +350,16 @@ export default function HomeScreen({ folders }) {
         </h1>
         <p className="para">
           <strong>I’m Alexi, 19, a product and AI engineer in Manila.</strong>{" "}
-          I’m building AI products at <Pill pill={PILLS[0]} />, and I’ve shipped
-          end to end with teams like <Pill pill={PILLS[1]} />,{" "}
-          <Pill pill={PILLS[2]} /> and <Pill pill={PILLS[3]} />.
+          <span className="now">
+            Now at <Pill role={roles.ode} />
+          </span>{" "}
+          <span className="previous">
+            Previously at{" "}
+            <span>
+              <Pill role={roles.nextpay} alt />, <Pill role={roles.swarm} /> and{" "}
+              <Pill role={roles.bytespace} alt />
+            </span>
+          </span>
         </p>
         <p className="links">
           <a href={socials.github} target="_blank" rel="noreferrer">

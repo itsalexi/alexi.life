@@ -1,6 +1,7 @@
+import { PRESS } from "./press";
 import { getProjectTechLabels } from "./tech-stack";
 
-// The four folders on the home page. What's in them comes from src/content/* (so anything
+// The home folders. Projects and writing come from src/content/* (so anything
 // added there, or through /admin, shows up on its own): projects in their admin `order`,
 // everything else newest first. Leave something out with `draft: true` or `hidden: true`.
 // The maps below are optional: the short home-page copy (line, points, meta) per slug.
@@ -29,15 +30,18 @@ export function shortDate(value) {
 // Work is curated here (each role gets a page at /work/<slug>); `bg` and `ink` color its cover.
 export const WORK = [
   {
-    title: "Casper Studios",
-    href: "/work/casper-studios",
-    slug: "casper-studios",
-    meta: "AI Engineering",
+    title: "Ode with Anthropic",
+    href: "/work/ode",
+    slug: "ode",
+    meta: "AI Engineering Intern",
     when: "Now",
-    logo: "/images/home/casper.jpg",
-    bg: "linear-gradient(120deg,#6d2cf5,#d63af0)",
-    ink: "#ffffff",
-    line: "Building AI products, right now.",
+    logo: "/images/logos/ode.png",
+    bg: "#faf9f7",
+    ink: "#392d28",
+    line: "Building tools for teams that use Claude.",
+    summary:
+      "I’m an AI engineering intern at Ode with Anthropic. I work on bringing Claude into the tools teams already use.",
+    ext: { label: "Visit Ode", href: "https://www.ode.com/" },
   },
   {
     title: "NextPay",
@@ -135,6 +139,40 @@ const listed = (item) => !item.draft && !item.hidden;
 const byNewest = (a, b) => new Date(b.date) - new Date(a.date);
 
 const BUILT = {
+  snowsy: {
+    points: [
+      "Shake a globe to find your own pixel world",
+      "Collect letters with a link, or write to someone first",
+      "Peek at one word from a letter left in your globe",
+    ],
+    meta: "Christmas letters",
+    when: "Dec 2026",
+    line: "A snow globe full of letters that open on Christmas.",
+    note: "You can write first, too.",
+  },
+  walkthrough: {
+    frameColor: "#f1f0ec",
+    points: [
+      "Record a Mac app or a single window",
+      "Match Claude’s clicks to the recorded frames",
+      "Render an MP4 with a cursor you can follow",
+    ],
+    meta: "macOS · CLI",
+    when: "Dec 2026",
+    line: "Record app demos while you keep using your Mac.",
+  },
+  pilot: {
+    frameColor: "#f1f0ec",
+    points: [
+      "Give each simulated user a task and a fresh browser",
+      "Check the session screenshots against the goal",
+      "Review the runs side by side in an offline report",
+    ],
+    meta: "UX testing · CLI",
+    when: "Nov 2026",
+    line: "See where simulated first-time users get stuck.",
+    note: "I tried it on my own bill-splitting app.",
+  },
   bluefolio: {
     points: [
       "One verified link per Atenean: work, orgs, awards, skills",
@@ -382,6 +420,7 @@ export function buildHomeFolders({ projects, hackathons, blogs, talks }) {
         meta: copy.meta,
         when: copy.when,
         img: p.image,
+        frameColor: copy.frameColor,
         line: copy.line || firstSentence(p.tagline),
         note: copy.note,
         points: copy.points,
@@ -459,6 +498,8 @@ export function buildHomeFolders({ projects, hackathons, blogs, talks }) {
     .sort(byNewest)
     .map(({ date, ...item }) => ({ ...item, when: shortDate(date) }));
 
+  const quoteCount = PRESS.filter((item) => item.mention).length;
+  const featureCount = PRESS.length - quoteCount;
   return [
     {
       name: "Work",
@@ -495,6 +536,15 @@ export function buildHomeFolders({ projects, hackathons, blogs, talks }) {
       chat: "some notes",
       view: "Read it",
       items: writing,
+    },
+    {
+      name: "Press",
+      color: "#c4b2ff",
+      ink: "#291c43",
+      blurb: "Interviews & features",
+      chat: "in the news",
+      countLabel: `${featureCount} FEATURE${featureCount === 1 ? "" : "S"} · ${quoteCount} QUOTE${quoteCount === 1 ? "" : "S"}`,
+      items: PRESS.map((item) => ({ ...item })),
     },
   ];
 }

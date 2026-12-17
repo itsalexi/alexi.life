@@ -16,7 +16,7 @@ const heroStyle = (size) => {
   if (!size) return undefined;
   const r = size.w / size.h;
   if (r < 1.15) return { aspectRatio: `${size.w} / ${size.h}` };
-  return { aspectRatio: String(Math.min(2.1, Math.max(1.45, r))) };
+  return { aspectRatio: String(Math.min(2.7, Math.max(1.45, r))) };
 };
 
 const Cursor = ({ color, name, className }) => (
