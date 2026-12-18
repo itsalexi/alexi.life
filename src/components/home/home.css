@@ -1213,15 +1213,14 @@ html[data-theme="dark"] .fp-zoom {
   left: 60%;
   top: 18%;
   width: 34%;
-  display: flex;
+  display: none;
   flex-direction: column;
   gap: 20px;
-  opacity: 0;
-  pointer-events: none;
   z-index: 2;
 }
-.alx .cap.on {
-  pointer-events: auto;
+/* The grid and its details share one zoom state, even during a fast switch. */
+.alx .canvas.zoomed .cap {
+  display: flex;
 }
 .alx .cap .lbl {
   display: flex;

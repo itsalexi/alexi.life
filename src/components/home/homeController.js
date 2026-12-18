@@ -336,6 +336,7 @@ export function mountHome(root, { folders, email, navigate }) {
     frames: [...bodies[i].querySelectorAll(".frame")],
     rects: [],
     at: -1,
+    zoomRevision: 0,
     z: 1,
     cam: null,
     zc: null,
@@ -624,29 +625,29 @@ export function mountHome(root, { folders, email, navigate }) {
   function zoomTo(i, k) {
     const c = cv[i];
     if (k === c.at) return;
-    const first = c.at < 0;
+    const previous = c.at;
+    const first = previous < 0;
+    const revision = ++c.zoomRevision;
     if (k >= 0)
       hint("flip", () => c.cap.querySelector(".hint"), "← → to flip through");
     c.at = k;
     const returnFocus = k < 0 && c.cap.contains(document.activeElement);
     c.cap.inert = k < 0;
-    if (returnFocus) c.frames[0].focus({ preventScroll: true });
+    if (returnFocus) c.frames[previous].focus({ preventScroll: true });
     c.el.classList.toggle("zoomed", k >= 0);
     c.frames.forEach((fr, j) => {
       fr.classList.toggle("on", j === k);
     });
-    if (k >= 0 && first)
-      c.cap.innerHTML = capHTML(c.folder, c.folder.items[k], k);
     camTo(i, k);
-    if (k >= 0 && first) placeCap(c);
-    const settle = { duration: 0.5, ease: [0.2, 0.75, 0.2, 1] };
     if (k < 0) {
-      c.cap.classList.remove("on");
-      animate(c.cap, { opacity: 0 }, { duration: 0.18, ease: "easeIn" });
-    } else if (first) {
+      c.cap.replaceChildren();
+      return;
+    }
+    const settle = { duration: 0.5, ease: [0.2, 0.75, 0.2, 1] };
+    if (first) {
       // the words land a beat after the camera starts moving, one after another
-      c.cap.classList.add("on");
-      c.cap.style.opacity = 1;
+      c.cap.innerHTML = capHTML(c.folder, c.folder.items[k], k);
+      placeCap(c);
       animate(
         capParts(c),
         { opacity: [0, 1], y: [14, 0] },
@@ -659,7 +660,8 @@ export function mountHome(root, { folders, email, navigate }) {
         { opacity: 0, y: -6 },
         { duration: 0.12 },
       ).finished.then(() => {
-        if (!alive || c.at !== k) return;
+        // A quick close and reopen can land on the same file again.
+        if (!alive || revision !== c.zoomRevision) return;
         const focused = document.activeElement;
         const which = c.cap.contains(focused) ? focused.className : null;
         c.cap.innerHTML = capHTML(c.folder, c.folder.items[k], k);
@@ -673,14 +675,13 @@ export function mountHome(root, { folders, email, navigate }) {
       });
     }
     if (
-      k >= 0 &&
       c.folder.items[k].facts?.some(
         ([key, value]) => key === "Status" && value === "Live",
       )
     )
       hint("live", () => c.cap.querySelector(".ext"), "try it, it’s live");
     // pins land the first time you see their frame up close
-    const pin = k >= 0 && c.frames[k].querySelector(".pin");
+    const pin = c.frames[k].querySelector(".pin");
     if (pin && !pin.dataset.seen) {
       pin.dataset.seen = "1";
       pin.classList.remove("ping");
@@ -696,12 +697,12 @@ export function mountHome(root, { folders, email, navigate }) {
       return;
     }
     c.at = -1;
+    c.zoomRevision++;
     c.pan = 0;
     c.cap.inert = true;
     c.el.classList.remove("zoomed");
     for (const fr of c.frames) fr.classList.remove("on");
-    c.cap.classList.remove("on");
-    c.cap.style.opacity = 0;
+    c.cap.replaceChildren();
     camTo(i, -1, true);
     panTo(i, 0, true);
   }
@@ -730,7 +731,7 @@ export function mountHome(root, { folders, email, navigate }) {
       if (e.target.closest(".cap .prev")) return zoomTo(i, (c.at + n - 1) % n);
       if (e.target.closest(".cap .next")) return zoomTo(i, (c.at + 1) % n);
       if (e.target.closest(".cap .cx")) return zoomTo(i, -1);
-      if (e.target.closest(".cap.on") || e.target.closest(".pin")) return;
+      if (e.target.closest(".cap") || e.target.closest(".pin")) return;
       if (e.target.closest(".zoom")) return zoomTo(i, -1);
       const fr = e.target.closest(".frame");
       zoomTo(i, fr ? Number(fr.dataset.k) : -1);
@@ -875,7 +876,7 @@ export function mountHome(root, { folders, email, navigate }) {
   units.forEach((u, i) => {
     on(u.querySelector(".x"), "click", (e) => {
       e.stopPropagation();
-      if (open === i && !busy) closeF();
+      if (open === i) onTab(i);
     });
   });
   on($(".hero"), "click", (e) => {
@@ -887,13 +888,14 @@ export function mountHome(root, { folders, email, navigate }) {
   on(window, "keydown", (e) => {
     if (e.target.closest?.("input, textarea")) return;
     const c = open >= 0 && cv[open].el?.offsetParent ? cv[open] : null;
-    if (c && c.at >= 0 && !busy) {
+    // The open canvas accepts input as soon as its folder starts moving.
+    if (c && c.at >= 0) {
       const n = c.frames.length;
       if (e.key === "Escape") return zoomTo(open, -1);
       if (e.key === "ArrowRight" || e.key === "ArrowLeft")
         return zoomTo(open, (c.at + (e.key === "ArrowRight" ? 1 : n - 1)) % n);
     }
-    if (c && c.at < 0 && !busy && !e.target.closest?.("button, a")) {
+    if (c && c.at < 0 && !e.target.closest?.("button, a")) {
       const frame = e.target.closest?.(".frame");
       if (e.key === "Enter" || (frame && e.key === " ")) {
         e.preventDefault();
