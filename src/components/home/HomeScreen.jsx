@@ -7,10 +7,16 @@ import { useEffect, useRef, useState } from "react";
 import { socials } from "../../config/socials";
 import { softEnter } from "../../lib/canvas-nav";
 import { beginSceneLoad } from "../../lib/sceneReadiness";
+import { fileArt } from "../frame/fileArt";
+import { handwriting } from "../frame/handwriting";
+import PenMark from "../frame/PenMark";
+import Sticker from "../frame/Sticker";
+import "../frame/stickers.css";
 import ThemeToggle from "../frame/ThemeToggle";
 import { mountHome } from "./homeController";
 import PressContent from "./PressContent";
 import "./home.css";
+import "./illustrations.css";
 
 const pad = (n) => String(n).padStart(2, "0");
 
@@ -52,6 +58,84 @@ const CHANNELS = [
     ink: "#1d1d1f",
   },
 ];
+
+const portraits = [
+  ["/images/home/me-matcha.jpg", "Alexi with matcha", "that’s me"],
+  ["/images/about/baby.webp", "Alexi as a kid", "me, v0.1"],
+  [
+    "/images/projects/null-1762345062233.webp",
+    "Alexi giving his first talk",
+    "my first talk",
+  ],
+];
+
+function Portrait() {
+  const [shot, setShot] = useState(0);
+  const [src, alt, caption] = portraits[shot];
+  return (
+    <>
+      <button
+        type="button"
+        className="photo"
+        aria-label={`${alt}. Change photo`}
+        onClick={() => setShot((shot + 1) % portraits.length)}
+        data-cur={caption}
+      >
+        <Image
+          key={src}
+          src={src}
+          alt=""
+          width={256}
+          height={172}
+          loading="eager"
+        />
+        <Sticker key={shot} name={["sun", "heart", "mic"][shot]} />
+      </button>
+      <span className="portrait-note" aria-hidden="true">
+        <span>
+          {shot ? (
+            <>
+              <span>{shot === 2 ? "my first " : "me, "}</span>
+              {shot === 2 ? "talk!" : "v0.1"}
+            </>
+          ) : (
+            <>
+              hey<span>, i’m alexi</span>!
+            </>
+          )}
+        </span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 95 50"
+          fill="none"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+          stroke="currentColor"
+        >
+          <path
+            pathLength="1"
+            d="M4 20c22 23 54 5 39-8-15-12-22 16 9 20Q68 35 91 45L79 28M91 45 72 44"
+          />
+        </svg>
+      </span>
+      <svg
+        className="portrait-rays"
+        aria-hidden="true"
+        viewBox="0 0 50 46"
+        stroke="currentColor"
+        strokeWidth="4"
+        strokeLinecap="round"
+      >
+        <path pathLength="1" d="M15 38 5 16M25 32 27 5M34 37 46 23" />
+      </svg>
+    </>
+  );
+}
+
+function FileArt({ item }) {
+  const name = fileArt[item.href];
+  return name ? <Sticker name={name} className="file-art" /> : null;
+}
 
 function Pill({ role, alt }) {
   return (
@@ -130,6 +214,7 @@ function Folder({ folder }) {
   const id = folder.name.toLowerCase();
   return (
     <div
+      data-collection={id}
       className={press ? "unit press-folder" : "unit"}
       style={{ "--c": folder.color, "--k": folder.ink }}
     >
@@ -187,6 +272,7 @@ function Folder({ folder }) {
                       <div
                         key={item.title}
                         className="frame"
+                        style={{ "--file-beat": Math.min(8, k) }}
                         data-k={k}
                         data-r={shape(item)}
                         role="button"
@@ -203,6 +289,7 @@ function Folder({ folder }) {
                           sizes="(max-width: 900px) 90vw, 60vw"
                           cover
                         />
+                        <FileArt item={item} />
                         <div className="ol">
                           <b />
                           <b />
@@ -233,11 +320,14 @@ function Folder({ folder }) {
                   <div className="rest-list">
                     {folder.items.map((item) => (
                       <Link key={item.title} className="row" href={item.href}>
-                        <FrameMedia
-                          item={item}
-                          className="thumb"
-                          sizes="90vw"
-                        />
+                        <div className="mini-print">
+                          <FrameMedia
+                            item={item}
+                            className="thumb"
+                            sizes="90vw"
+                          />
+                          <FileArt item={item} />
+                        </div>
                         <div>
                           <p className="t">
                             <b>{item.title}.</b> {item.line}
@@ -289,7 +379,10 @@ export default function HomeScreen({ folders }) {
   );
 
   return (
-    <div className={`alx${entering ? " entering" : ""}`} ref={rootRef}>
+    <div
+      className={`alx folio-home ${handwriting.variable}${entering ? " entering" : ""}`}
+      ref={rootRef}
+    >
       <header>
         <div className="me">
           <span className="av">
@@ -324,12 +417,7 @@ export default function HomeScreen({ folders }) {
         <h1>
           I{" "}
           <span className="ph">
-            <span
-              className="photo"
-              role="img"
-              aria-label="Alexi"
-              data-cur="that's me"
-            />
+            <Portrait />
             {/* a comment pin from Alexi on his own photo */}
             <span className="hpin">
               <Image src="/avatar.webp" alt="" width={52} height={52} />
@@ -346,6 +434,7 @@ export default function HomeScreen({ folders }) {
             <b />
             <b />
             <em>Headline</em>
+            <PenMark name="heart" />
           </span>
         </h1>
         <p className="para">
@@ -389,6 +478,23 @@ export default function HomeScreen({ folders }) {
       </section>
 
       <section className="drawer" aria-label="Folders">
+        <span className="folder-invite" aria-hidden="true">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 88 54"
+            fill="none"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            stroke="currentColor"
+          >
+            <path
+              pathLength="1"
+              d="M85 12C60 21 43 8 53 5C76-3 58 36 4 48L18 31M4 48L24 50"
+            />
+          </svg>
+          pick a folder!
+        </span>
         <div className="col" role="tablist">
           {folders.map((folder) => (
             <Folder key={folder.name} folder={folder} />
@@ -427,6 +533,7 @@ export default function HomeScreen({ folders }) {
           <h2 id="hello-title" className="hello-anim">
             <span className="hello-sel">
               Say hi.
+              <Sticker name="heart" className="hello-heart" />
               <i aria-hidden="true" />
               <b aria-hidden="true" />
               <b aria-hidden="true" />
@@ -486,6 +593,9 @@ export default function HomeScreen({ folders }) {
               <em>Copy</em>
             </button>
           </p>
+          <Link href="/contact" className="mail-card hello-anim">
+            <Sticker name="letter" /> Write a postcard ↗
+          </Link>
         </div>
         <nav className="hello-tabs" aria-label="Elsewhere">
           {CHANNELS.map((channel) => (

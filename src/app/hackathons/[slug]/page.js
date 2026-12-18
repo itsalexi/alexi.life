@@ -85,10 +85,9 @@ export default async function HackathonDetailPage({ params }) {
       next={found?.next ?? (found ? null : folder.items[0])}
       hero={heroSrc}
       heroSize={heroSize}
-      heroKind="photo"
+      heroKind="ticket"
       links={link ? [{ label: linkLabel, href: link }] : []}
       headings={headings}
-      docLabel="Weekend build"
       readTime={calculateReadingTime(hackathon.content)}
       glance={hackathon.highlights || []}
       gallery={gallery}

@@ -1,0 +1,461 @@
+.alx.alx-contact {
+  height: auto;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+.alx-contact header .hr .hi {
+  display: inline-flex;
+  align-items: center;
+}
+
+.alx .post-office {
+  width: min(960px, 91%);
+  margin: auto;
+  padding-block: 36px max(56px, 8svh);
+}
+
+.alx .post-card {
+  --blue: #2247aa;
+  --rule: #bab49f;
+  --ivory: #fffcf0;
+  --border: clamp(8px, 1.2vw, 13px);
+  --space: clamp(26px, 4.8vw, 52px);
+  position: relative;
+  display: grid;
+  grid-template-columns: 53% 47%;
+  rotate: -2deg;
+  padding: calc(var(--space) * 0.75) var(--space);
+  color: #23222a;
+  color-scheme: light;
+  letter-spacing: -0.035em;
+  background: repeating-linear-gradient(
+    125deg,
+    #f95751 0 1.2em,
+    var(--ivory) 1.2em 2.4em,
+    #285dc5 2.4em 3.6em,
+    var(--ivory) 3.6em 4.8em
+  );
+  border-radius: 8px;
+  box-shadow:
+    0 2px 1px #ad9f7d88,
+    0 6px 9px -4px #231b1630,
+    0 28px 45px -25px #231b1644;
+}
+
+.post-card::before {
+  content: "";
+  position: absolute;
+  inset: var(--border);
+  background: var(--ivory);
+  border-radius: 2px;
+}
+
+.alx .post-letter {
+  position: relative;
+  padding: 12px var(--space) 14px 0;
+  border-right: 1.5px solid var(--rule);
+}
+
+.alx .post-letter h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.18em;
+  font-size: clamp(56px, 8vw, 88px);
+  line-height: 1;
+  letter-spacing: -0.065em;
+}
+
+.post-letter h1 span {
+  position: relative;
+  font: 600 1.22em / 0.85 var(--folio-hand);
+  color: var(--blue);
+  rotate: -6deg;
+  letter-spacing: -0.06em;
+}
+
+.post-letter h1 span::before {
+  content: "";
+  position: absolute;
+  inset: 75% -13% 4%;
+  background: #ffdf68;
+  z-index: -1;
+  transform: skew(-18deg);
+  transform-origin: left;
+}
+
+.alx .post-plane {
+  margin-left: auto;
+  width: 34%;
+  rotate: -7deg;
+  color: var(--blue);
+}
+
+.alx .post-letter p {
+  margin: 24px 0 18px;
+  max-width: 32ch;
+  font-size: clamp(17px, 2vw, 22px);
+  font-weight: 500;
+  line-height: 1.28;
+  text-wrap: balance;
+}
+
+.post-write {
+  position: relative;
+}
+
+.post-write svg {
+  position: absolute;
+  right: 0.3em;
+  top: 0.6em;
+  color: var(--blue);
+  pointer-events: none;
+}
+
+.post-write textarea:is(:focus, :not(:placeholder-shown)) + svg {
+  visibility: hidden;
+}
+
+.alx .post-write textarea:placeholder-shown:not(:focus) {
+  padding-right: 26px;
+}
+
+.alx .post-letter textarea {
+  --leading: clamp(32px, 4vw, 44px);
+  display: block;
+  width: 100%;
+  height: calc(var(--leading) * 3);
+  resize: none;
+  background: repeating-linear-gradient(
+      transparent 0 calc(var(--leading) - 2px),
+      var(--rule) calc(var(--leading) - 2px) calc(var(--leading) - 1px),
+      transparent calc(var(--leading) - 1px) var(--leading)
+    )
+    local;
+  font: 600 clamp(22px, 2.8vw, 30px) / var(--leading) var(--folio-hand);
+  color: var(--blue);
+  scrollbar-width: thin;
+}
+
+.post-letter textarea::placeholder {
+  color: #696976;
+}
+
+.alx .post-compose {
+  display: inline-flex;
+  gap: 0.8em;
+  align-items: center;
+  margin-top: 26px;
+  min-height: 44px;
+  font-size: clamp(17px, 1.9vw, 20px);
+  font-weight: 650;
+  padding: 0.52em 0.95em;
+  color: #fff;
+  background: var(--blue);
+  border-radius: 2em;
+  box-shadow: 0 2px 0 #0e2b7c;
+}
+
+.post-address {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-left: var(--space);
+}
+
+.postage {
+  position: relative;
+  font-size: clamp(12px, 1.55vw, 16px);
+  height: 14em;
+}
+
+.alx .post-stamp {
+  position: absolute;
+  top: 0.4em;
+  right: 0.45em;
+  width: 8.25em;
+}
+
+.alx .post-hint {
+  display: block;
+  position: absolute;
+  right: 120%;
+  top: 16%;
+  rotate: -8deg;
+  white-space: nowrap;
+  font: 600 1.56em / 1 var(--folio-hand);
+}
+
+.post-hint svg {
+  display: block;
+  width: 62%;
+  translate: 70% 6%;
+}
+
+.alx .post-print {
+  display: block;
+  padding: 0.625em;
+  color: white;
+  background:
+    radial-gradient(circle, var(--ivory) 22%, transparent 28%) 0% 0% / 0.75em
+    0.75em,
+    var(--tint);
+  background-position: -0.375em -0.375em;
+  rotate: 6deg;
+  filter: drop-shadow(0 2px 1px #41362333);
+}
+
+.post-print img {
+  width: 100%;
+  height: 7.25em;
+  object-fit: cover;
+  object-position: 50% 26%;
+}
+
+.post-print b {
+  display: block;
+  background: var(--postal-ink);
+  font:
+    700 0.833em / 1.5 var(--font-geist-mono),
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.post-seal {
+  width: 12.6em;
+  position: absolute;
+  top: 6em;
+  right: 3.9em;
+  rotate: -14deg;
+  pointer-events: none;
+  color: #334864;
+  opacity: 0.86;
+  fill: currentColor;
+  text-anchor: middle;
+  font-family: var(--font-geist-mono), monospace;
+  font-weight: 650;
+}
+
+.post-seal text {
+  font-size: 17px;
+  letter-spacing: 0.05em;
+}
+
+.alx .post-to {
+  padding-bottom: 8px;
+}
+
+.post-to > :is(p, a) {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  border-bottom: 1px solid var(--rule);
+}
+
+.alx .post-to p {
+  font: 600 clamp(34px, 4.6vw, 50px) / 1.25 var(--folio-hand);
+  color: var(--blue);
+}
+
+.alx .post-to > a {
+  font-size: clamp(18px, 2.4vw, 26px);
+  padding-block: 0.44em;
+  font-weight: 600;
+}
+
+.post-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.post-to small {
+  color: #4d5d70;
+  font:
+    550 clamp(11px, 1.3vw, 13px) / 1.3 var(--font-geist-mono),
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+.alx .post-line button {
+  color: var(--blue);
+  font-weight: 600;
+  font-size: 14px;
+  gap: 6px;
+}
+
+.alx .post-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 2.3em;
+  font-size: clamp(15px, 1.7vw, 19px);
+  margin-top: 48px;
+  letter-spacing: -0.04em;
+  font-weight: 600;
+}
+
+.alx .post-links a,
+.alx .post-line button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.post-office :focus-visible {
+  outline: 2px solid var(--cur);
+  outline-offset: 5px;
+}
+
+.post-links a:hover,
+.post-to a:hover,
+.post-line button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (max-width: 720px) {
+  .alx .post-office {
+    max-width: 460px;
+    padding-block: 16px 26px;
+  }
+
+  .alx .post-card {
+    grid-template-columns: 100%;
+    rotate: -1deg;
+    font-size: 13px;
+  }
+
+  .alx .post-letter {
+    padding: 6px 0 18px;
+    border-right: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .alx .post-letter p {
+    margin-block: 16px 12px;
+  }
+
+  .alx .post-compose {
+    margin-top: 16px;
+  }
+
+  .alx .post-address {
+    padding: 12px 0 0;
+  }
+
+  .alx .postage {
+    font-size: 11px;
+    height: 13.8em;
+  }
+
+  .alx .post-hint {
+    font-size: 1.85em;
+    right: 145%;
+  }
+
+  .alx .post-to {
+    padding: 0;
+  }
+
+  .alx .post-links {
+    margin-top: 18px;
+    gap: 0 1em;
+  }
+}
+
+@media (max-width: 372px) {
+  .alx .post-links {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    column-gap: 2.5em;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-preloader-ready="false"] .post-office {
+    opacity: 0;
+  }
+
+  html[data-preloader-ready="true"] .post-card {
+    animation: post-land 0.82s 0.18s var(--settle) backwards;
+  }
+
+  html[data-preloader-ready="true"] .post-letter h1 span::before {
+    animation: post-marker 0.45s 0.58s var(--settle) backwards;
+  }
+
+  html[data-preloader-ready="true"] .post-plane {
+    animation: post-flight 0.9s 0.38s var(--settle) backwards;
+  }
+
+  .postage[data-swapped] {
+    --wait: 0s;
+  }
+
+  html[data-preloader-ready="true"] .post-print {
+    animation: post-press 0.42s var(--wait, 0.65s) var(--settle) backwards;
+  }
+
+  html[data-preloader-ready="true"] .post-seal {
+    animation: post-press 0.28s calc(var(--wait, 0.65s) + 0.31s) ease-out
+      backwards;
+  }
+
+  html[data-preloader-ready="true"] .post-links {
+    animation: post-land 0.72s 0.52s var(--settle) backwards;
+  }
+
+  .alx .post-print,
+  .post-links svg,
+  .post-compose svg {
+    transition: transform 0.38s var(--lift);
+  }
+
+  .post-stamp:is(:hover, :focus-visible) .post-print {
+    transform: scale(1.08) rotate(-5deg);
+  }
+
+  .post-links a:is(:hover, :focus-visible) svg,
+  .post-compose:is(:hover, :focus-visible) svg {
+    transform: translate(3px, -3px);
+  }
+}
+
+@keyframes post-land {
+  from {
+    opacity: 0;
+    transform: translateY(45px) rotate(4deg);
+  }
+}
+@keyframes post-flight {
+  from {
+    opacity: 0;
+    transform: translate(-40%, 40%) rotate(17deg);
+  }
+  75% {
+    transform: translate(3%, -10%) rotate(-3deg);
+  }
+}
+@keyframes post-marker {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes post-press {
+  from {
+    opacity: 0;
+    scale: 1.6;
+    rotate: -10deg;
+  }
+  72% {
+    opacity: 1;
+    scale: 0.93;
+  }
+}

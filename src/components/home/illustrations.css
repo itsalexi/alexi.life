@@ -1,0 +1,420 @@
+/* Home keeps its original geometry. The drawings live in the margins of the
+   portrait and drawer, and take their timing from the same preloader signal. */
+.folio-home .ph .photo {
+  position: relative;
+  cursor: pointer;
+  background: var(--surface);
+  font: inherit;
+}
+.folio-home .photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 28%;
+  border-radius: inherit;
+}
+.folio-home .photo .folio-sticker {
+  position: absolute;
+  width: 42%;
+  bottom: -13%;
+  left: -17%;
+  rotate: -14deg;
+}
+.folio-home .ph .photo:hover {
+  z-index: 4;
+}
+.portrait-note,
+.portrait-rays,
+.folder-invite {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.portrait-note {
+  right: 88%;
+  bottom: 96%;
+  gap: 0.3em;
+  font:
+    600 clamp(24px, 2.65vw, 39px) / 1 var(--folio-hand),
+    cursive;
+  letter-spacing: -0.045em;
+  rotate: -7deg;
+}
+.portrait-note svg {
+  width: 2.2em;
+  translate: 0 0.65em;
+  rotate: 13deg;
+}
+.portrait-rays {
+  width: 0.39em;
+  right: 22%;
+  bottom: 92%;
+  rotate: -10deg;
+}
+.folder-invite {
+  bottom: 74px;
+  left: calc(var(--gutter) + 62px);
+  gap: 9px;
+  font:
+    600 29px / 1 var(--folio-hand),
+    cursive;
+  letter-spacing: -0.04em;
+  rotate: -6deg;
+}
+.folder-invite svg {
+  width: 62px;
+  translate: 0 5px;
+}
+.folio-home.open .folder-invite {
+  visibility: hidden;
+}
+.folio-home .hello-heart {
+  position: absolute;
+  right: -0.28em;
+  top: -0.16em;
+  width: 0.5em;
+  rotate: 15deg;
+  z-index: 2;
+}
+.folio-home .mail-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  text-decoration: none;
+  color: #fff;
+  font:
+    600 24px / 1 var(--folio-hand),
+    cursive;
+  letter-spacing: -0.025em;
+  rotate: -4deg;
+}
+.mail-card svg {
+  width: 36px;
+  rotate: -10deg;
+}
+.folio-home .hello-or {
+  color: #aaaab0;
+}
+.folio-home .mini-print {
+  position: relative;
+}
+.folio-home .file-art {
+  position: absolute;
+  left: -5%;
+  bottom: -5%;
+  width: clamp(30px, 17%, 62px);
+  rotate: -12deg;
+  z-index: 1;
+  pointer-events: none;
+}
+.folio-home .mini-print .file-art {
+  width: clamp(22px, 16%, 52px);
+  left: -4%;
+  bottom: -4%;
+}
+.folio-home .zoomed .frame:not(.on) .file-art {
+  opacity: 0;
+}
+.folio-home .frame .fb,
+.folio-home .mini-print .thumb {
+  box-shadow:
+    0 1px 2px #19191d1a,
+    0 9px 15px -10px #19191d4a;
+}
+/* Little staff passes, with punched slots and a barcode. */
+.folio-home [data-collection="work"] :is(.fb, .thumb) {
+  border-radius: 4% / 6%;
+}
+.folio-home [data-collection="work"] :is(.fb, .thumb)::before {
+  content: "";
+  position: absolute;
+  width: 14%;
+  height: 3.5%;
+  top: 6%;
+  left: 43%;
+  border-radius: 50px;
+  background: var(--canvas);
+  box-shadow:
+    inset 0 0.6px 2px #13132788,
+    0 1px #ffffff6b;
+}
+.folio-home .fb.cover::after {
+  content: "";
+  position: absolute;
+  bottom: 5%;
+  right: 4%;
+  height: 7%;
+  width: 22%;
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 0.28cqw,
+    transparent 0.28cqw 0.7cqw,
+    currentColor 0.7cqw 1.4cqw,
+    transparent 1.4cqw 1.8cqw,
+    currentColor 1.8cqw 2cqw,
+    transparent 2cqw 2.7cqw
+  );
+  opacity: 0.65;
+}
+.folio-home .frame .fb.cover {
+  padding-bottom: 0;
+}
+.folio-home .frame .fb.cover img {
+  margin-bottom: 2.6cqw;
+}
+.folio-home .frame .fb.cover .role {
+  font:
+    600 5.3cqw / 1.1 var(--folio-hand),
+    cursive;
+  letter-spacing: -0.025em;
+  rotate: -3deg;
+  opacity: 1;
+}
+/* A negative strip and a pink ticket edge. Insets keep every selection handle
+   on the same measured corner, even during a camera move. */
+.folio-home [data-collection="writing"] :is(.fb, .thumb)::after,
+.folio-home [data-collection="weekends"] :is(.fb, .thumb)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.folio-home [data-collection="writing"] :is(.fb, .thumb)::after {
+  --holes: repeating-linear-gradient(
+    90deg,
+    #1b1a1a 0 2%,
+    #f6f4ec 2% 4%,
+    #1b1a1a 4% 5%
+  );
+  background:
+    var(--holes) top / 100% 3% no-repeat,
+    var(--holes) bottom / 100% 3% no-repeat;
+  border: 3px solid #1b1a1a;
+}
+.folio-home [data-collection="weekends"] :is(.fb, .thumb)::after {
+  border: 5px solid var(--c);
+  border-bottom-width: 11px;
+  background:
+    repeating-linear-gradient(90deg, #ff4f8b 0 8px, #201317 8px 14px) bottom /
+    100% 1.5px no-repeat;
+}
+.folio-home .cap .two b {
+  background:
+    linear-gradient(
+      transparent 80%,
+      color-mix(in srgb, var(--c) 60%, transparent) 80% 97%,
+      transparent 97%
+    )
+    0 0 / 100% 100% no-repeat;
+}
+.folio-home .cap .two {
+  color: var(--gray);
+}
+@media (max-width: 1100px) {
+  .portrait-note {
+    font-size: 2.3vw;
+  }
+  .folder-invite {
+    font-size: 24px;
+    bottom: 77px;
+  }
+}
+@media (max-width: 900px) {
+  .portrait-note {
+    display: none;
+  }
+  .folder-invite {
+    left: 9%;
+  }
+}
+@media (max-width: 600px) {
+  .folder-invite {
+    left: 50%;
+    translate: -50% 0;
+    font-size: 25px;
+    bottom: 90px;
+  }
+  .folder-invite svg {
+    width: 55px;
+  }
+  .folio-home .photo .folio-sticker {
+    width: 46%;
+    left: -18%;
+  }
+  .portrait-rays {
+    display: none;
+  }
+  .folio-home .mail-card {
+    margin-top: 14px;
+    font-size: 21px;
+  }
+}
+@media (min-width: 365px) and (max-width: 600px) and (min-height: 740px) {
+  .portrait-note {
+    display: flex;
+    right: 90%;
+    font-size: 23px;
+    gap: 0.2em;
+    bottom: 111%;
+  }
+  .portrait-note span span {
+    display: none;
+  }
+  .portrait-note svg {
+    width: 1.65em;
+  }
+}
+@media (max-height: 735px), (max-width: 360px) {
+  .folder-invite {
+    display: none;
+  }
+}
+@media (max-height: 640px) {
+  .portrait-note,
+  .portrait-rays {
+    display: none;
+  }
+  .folio-home .mail-card {
+    margin-top: 8px;
+    font-size: 18px;
+  }
+  .folio-home .mail-card svg {
+    width: 26px;
+  }
+  .folio-home .hello {
+    overflow: auto;
+  }
+}
+@media (hover: none) {
+  .folio-home .ph .photo:hover {
+    transform: rotate(-4deg);
+    z-index: auto;
+  }
+}
+@keyframes fh-lift {
+  from {
+    translate: 0 13px;
+    opacity: 0;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+@keyframes fh-focus {
+  from {
+    opacity: 0.5;
+    scale: 0.94;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .folio-home .portrait-note path,
+  .folio-home .portrait-rays path,
+  .folio-home .folder-invite path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  .folio-home .folder-invite,
+  .folio-home .portrait-note span {
+    opacity: 0;
+  }
+  html[data-preloader-ready="true"] .folio-home .portrait-note span {
+    animation: fh-lift 0.52s var(--lift) 0.69s forwards;
+  }
+  html[data-preloader-ready="true"] .folio-home .portrait-note path,
+  html[data-preloader-ready="true"] .folio-home .portrait-rays path {
+    animation: folio-draw 0.5s ease-out 0.86s forwards;
+  }
+  html[data-preloader-ready="true"] .folio-home .photo .folio-sticker {
+    animation: folio-stick 0.49s var(--lift) 0.66s backwards;
+  }
+  html[data-preloader-ready="true"] .folio-home .folder-invite {
+    animation: fh-focus 0.47s var(--lift) 0.98s forwards;
+  }
+  html[data-preloader-ready="true"] .folio-home .folder-invite path {
+    animation: folio-draw 0.52s ease-out 1.12s forwards;
+  }
+  .folio-home .photo img {
+    animation: fh-focus 0.3s var(--settle);
+  }
+  html[data-preloader-ready="true"] .folio-home .photo:focus .folio-sticker {
+    animation-delay: 0s;
+  }
+  .folio-home .photo .folio-sticker,
+  .folio-home .sun-face,
+  .folio-home .file-art,
+  .mail-card svg {
+    transition:
+      transform 0.48s var(--lift),
+      rotate 0.45s var(--lift),
+      opacity 0.22s;
+  }
+  .folio-home .photo:hover .sun-face {
+    transform: translate(4px, -3px);
+  }
+  .folio-home .photo:hover .folio-sticker,
+  .folio-home .mail-card:hover svg {
+    rotate: 13deg;
+  }
+  .folio-home .photo:active .folio-sticker {
+    transform: scale(0.8) rotate(18deg);
+  }
+  .folio-home .is-open .frame {
+    animation: fh-lift 0.51s var(--settle)
+      calc(0.19s + var(--file-beat) * 0.032s) backwards;
+  }
+  .folio-home .is-open .file-art {
+    animation: folio-stick 0.43s var(--lift)
+      calc(0.44s + var(--file-beat, 0) * 0.035s) backwards;
+  }
+  .folio-home .is-open .row:nth-child(-n + 4) {
+    animation: fh-lift 0.51s var(--settle) 0.24s backwards;
+  }
+  .folio-home .is-open .row:nth-child(2) {
+    animation-delay: 0.32s;
+  }
+  .folio-home .is-open .row:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+  .folio-home :is(.frame:hover, .frame.on, .row:hover) .file-art {
+    rotate: 8deg;
+  }
+  .folio-home .hello[data-open="true"] .hello-heart {
+    animation: folio-stick 0.48s var(--lift) 0.91s backwards;
+  }
+}
+
+.folio-home .sel .folio-ink {
+  width: 0.59em;
+  right: -0.22em;
+  bottom: 149%;
+  color: #fe4777;
+  rotate: 10deg;
+}
+.folio-home .canvas.zoomed .file-art {
+  width: 12%;
+  left: -4%;
+  bottom: -6%;
+}
+@media (max-width: 900px) {
+  .folio-home .sel .folio-ink {
+    display: none;
+  }
+}
+@media (max-width: 600px) and (min-height: 660px) {
+  .folio-home .sel .folio-ink {
+    display: block;
+    width: 0.65em;
+    right: -0.18em;
+    bottom: 243%;
+    rotate: 10deg;
+  }
+}

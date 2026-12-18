@@ -1,6 +1,9 @@
-import ContactCanvas from "@/components/ContactCanvas";
-import EditorialHeader from "@/components/EditorialHeader";
+import Postcard from "@/components/contact/Postcard";
+import { handwriting } from "@/components/frame/handwriting";
+import SiteHeader from "@/components/frame/SiteHeader";
 import { createMetadata } from "@/lib/seo";
+import "@/components/home/home.css";
+import "@/components/contact/contact.css";
 
 export const metadata = createMetadata({
   title: "Contact",
@@ -12,13 +15,9 @@ export const metadata = createMetadata({
 
 export default function ContactPage() {
   return (
-    <main className="mx-auto min-h-screen max-w-[980px] px-5 pt-20 sm:px-8 sm:pt-28 lg:px-10">
-      <EditorialHeader
-        body="Projects, talks, student tools, event ideas, or a quick hello. Email is best."
-        eyebrow="Contact"
-        title="Say hi."
-      />
-      <ContactCanvas compact showHeader={false} />
-    </main>
+    <div className={`alx alx-contact ${handwriting.variable}`}>
+      <SiteHeader />
+      <Postcard />
+    </div>
   );
 }

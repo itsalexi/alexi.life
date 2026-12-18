@@ -18,7 +18,7 @@ test("waits when the preloader subscribes before the scene mounts", async () => 
 test("keeps first-frame readiness for a later preloader subscriber", async () => {
   const settle = beginSceneLoad("moonlit");
   settle("ready");
-  assert.deepEqual(await waitForSceneReady("/contact"), { status: "ready" });
+  assert.deepEqual(await waitForSceneReady("/security"), { status: "ready" });
 });
 
 test("an obsolete load cannot settle a newly mounted scene", async () => {
@@ -42,15 +42,15 @@ test("reports load failure immediately and settles each generation once", async 
   settle("fallback");
   settle("ready");
   assert.deepEqual(await waiting, { status: "fallback" });
-  assert.deepEqual(await waitForSceneReady("/contact"), {
+  assert.deepEqual(await waitForSceneReady("/security"), {
     status: "fallback",
   });
 });
 
-test("About and portfolio detail pages are ready without the moonlit scene", async () => {
+test("Contact, About and portfolio detail pages are ready without the moonlit scene", async () => {
   const settle = beginSceneLoad("moonlit");
   settle("fallback");
-  for (const path of ["/about", "/projects/snowsy", "/work/ode"]) {
+  for (const path of ["/contact", "/about", "/projects/snowsy", "/work/ode"]) {
     assert.deepEqual(await waitForSceneReady(path), { status: "ready" });
   }
 });

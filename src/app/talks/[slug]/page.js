@@ -93,12 +93,10 @@ export default async function TalkDetailPage({ params }) {
       next={found?.next ?? (found ? null : folder.items[0])}
       hero={heroSrc}
       heroSize={heroSize}
-      heroKind="photo"
+      heroKind="film"
       links={talk.link ? [{ label: "Watch", href: talk.link }] : []}
       chips={(talk.topics || []).slice(0, 4)}
-      chipsLabel="Topics"
       headings={headings}
-      docLabel="Talk notes"
       readTime={calculateReadingTime(content)}
       gallery={gallery}
     >

@@ -6,6 +6,9 @@ const CANVAS_DETAIL = /^\/(projects|hackathons|blog|talks|work)\/[^/]+\/?$/;
 export function isCanvasPage(pathname) {
   if (!pathname) return false;
   return (
-    pathname === "/" || pathname === "/about" || CANVAS_DETAIL.test(pathname)
+    pathname === "/" ||
+    pathname === "/about" ||
+    pathname === "/contact" ||
+    CANVAS_DETAIL.test(pathname)
   );
 }

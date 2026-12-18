@@ -11,6 +11,19 @@ import { calculateReadingTime } from "@/lib/reading-time";
 import { absoluteUrl, createMetadata, dateToIso } from "@/lib/seo";
 import { extractMarkdownHeadings } from "@/lib/table-of-contents.mjs";
 
+// Short excerpts in Alexi’s own words, on the back of each journal photo.
+const excerpts = {
+  "start-now":
+    "but i don’t want college to just happen to me. i want to participate in it.",
+  "college-perspective-shift":
+    "I realized that there’s no single “college experience”. It’s made up of a lot of pieces. And I want to try collecting more of them.",
+  "canteen-vulnerability-disclosure":
+    "A little story about curiosity, timing, and responsible disclosure.",
+  "nextpay-internship": "I showed up. And that made all the difference.",
+  "welcome-to-my-blog":
+    "I wanted a place for the parts that do not fit neatly into a project card.",
+};
+
 // Generate static params for all blogs
 export async function generateStaticParams() {
   const blogsDirectory = path.join(process.cwd(), "src/content/blogs");
@@ -92,6 +105,7 @@ export default async function BlogDetailPage({ params }) {
   const folder = found?.folder ?? folders.find((f) => f.name === "Writing");
   const item = {
     title: blog.title,
+    quote: excerpts[slug],
     meta: "Essay",
     when: shortDate(blog.date),
     line: blog.subtitle ?? found?.item.line ?? firstSentence(blog.excerpt),
@@ -108,11 +122,9 @@ export default async function BlogDetailPage({ params }) {
       next={found?.next ?? (found ? null : folder.items[0])}
       hero={heroSrc}
       heroSize={heroSize}
-      heroKind="photo"
+      heroKind="journal"
       chips={(blog.tags || []).slice(0, 4)}
-      chipsLabel="Tags"
       headings={headings}
-      docLabel="Essay"
       readTime={calculateReadingTime(content)}
     >
       <FrameMarkdown content={content} headings={headings} skip={heroSrc} />

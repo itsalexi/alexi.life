@@ -1,20 +1,29 @@
 .alx .press-folder .sheet {
-  overflow: auto;
+  overflow: hidden auto;
   color: var(--ink);
   scrollbar-width: thin;
+  background:
+    radial-gradient(circle, var(--canvas-dot) 1px, transparent 1.3px) 0 0 / 24px
+    24px var(--canvas);
 }
 .alx .press-folder .sheet .inner {
   height: auto;
 }
 .alx .press-content {
+  --pen: var(--folio-hand), cursive;
+  --newsprint: #fffdf6;
+  --proof: #ff3f63;
   margin-inline: auto;
   max-width: 1220px;
-  padding: clamp(22px, 3.8vh, 42px) clamp(22px, 3vw, 44px);
+  padding: clamp(20px, 2.7vh, 36px) clamp(26px, 2.8vw, 42px);
+}
+html[data-theme="dark"] .alx .press-content {
+  --newsprint: #2d2d31;
+  --proof: #ff6682;
 }
 .alx .press-content a {
   display: block;
   text-decoration: none;
-  border-radius: 6px;
 }
 .alx .press-content a:focus-visible {
   outline: 2px solid var(--fig);
@@ -24,18 +33,72 @@
 .alx .press-foot {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(20px, 2.3vw, 35px);
+  gap: clamp(26px, 2.3vw, 35px);
+}
+.alx .press-leads {
+  align-items: start;
+}
+.alx .press-story {
+  --angle: -1.6deg;
+  --land: 240ms;
+  position: relative;
+  container-type: inline-size;
+  padding: 13px clamp(14px, 1.4vw, 20px) 20px;
+  background: var(--newsprint);
+  box-shadow:
+    0 2px 4px #24163714,
+    0 8px 18px -5px #24163726,
+    0 22px 30px -22px #27163d55;
+  rotate: var(--angle);
+}
+.alx .press-story:nth-child(3n + 2) {
+  --angle: 1.1deg;
+  --land: 320ms;
+}
+.alx .press-story:nth-child(3n) {
+  --angle: -0.8deg;
+  --land: 400ms;
+}
+/* A cut edge along the top, torn paper along the bottom. */
+.alx .press-story::after {
+  content: "";
+  position: absolute;
+  inset: calc(100% - 1px) 0 auto;
+  height: 5px;
+  background: var(--newsprint);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 47%,
+    97% 93%,
+    96% 62%,
+    88% 75%,
+    80% 42%,
+    65% 86%,
+    63% 38%,
+    57% 64%,
+    39% 46%,
+    30% 94%,
+    23% 34%,
+    21% 63%,
+    16% 54%,
+    12% 91%,
+    4% 42%,
+    0 73%
+  );
 }
 .alx .press-art {
   position: relative;
   aspect-ratio: 1.78;
-  overflow: hidden;
-  border-radius: 12px;
   background: var(--ph);
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 .alx .press-art img {
   object-fit: cover;
+  object-position: 50% 70%;
+}
+.alx .press-art:has(.press-letter) img {
+  object-position: top;
 }
 .alx .press-credit {
   display: flex;
@@ -50,32 +113,98 @@
 .alx .press-credit strong {
   font-weight: 650;
 }
-.alx .press-credit time,
-.alx .press-foot h2 {
-  color: color-mix(in srgb, var(--gray), var(--ink) 18%);
+.alx .press-story .press-credit {
+  align-items: center;
+  gap: 10px 14px;
+  color: var(--ink);
+  border-block: 2px solid currentColor;
+  border-bottom-style: double;
+  border-bottom-width: 4px;
+  padding-block: 6px;
+  margin-bottom: 10px;
+}
+.alx .press-story .press-credit strong {
   font:
-    500 12px / 1.4 ui-monospace,
-    "SF Mono",
+    770 clamp(16px, 7cqi, 21px) / 1.1 var(--font-geist-sans),
+    sans-serif;
+  letter-spacing: -0.055em;
+}
+.alx .press-credit time {
+  position: relative;
+  color: color-mix(in srgb, var(--gray), var(--ink) 35%);
+  font:
+    500 11px / 1.4 var(--font-geist-mono),
     monospace;
 }
+.alx .press-story time {
+  margin-inline: auto 3px;
+}
+@container (width < 230px) {
+  .alx .press-story .press-credit strong {
+    flex-basis: 100%;
+  }
+}
+.alx .press-circle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: 130%;
+  height: 30px;
+  color: var(--proof);
+}
+.alx .press-note {
+  position: absolute;
+  top: 48%;
+  left: 8%;
+  width: 50%;
+  rotate: -8deg;
+  font: 600 8cqi / 1 var(--pen);
+  color: #fff;
+  filter: drop-shadow(0 1px 3px #201228a1);
+}
+.alx .press-note svg {
+  position: absolute;
+  width: 42%;
+  bottom: 30%;
+  right: 0;
+}
+.alx .press-sticker {
+  position: absolute;
+  width: min(21%, 70px);
+}
+.alx .press-star {
+  top: -5%;
+  left: max(-9%, -21px);
+  rotate: -18deg;
+}
+.alx .press-letter {
+  bottom: -4%;
+  right: max(-8%, -23px);
+  rotate: 15deg;
+  filter: drop-shadow(1px 3px 2px #17132442);
+}
 .alx .press-content h3 {
-  font-size: clamp(20px, 1.8vw, 25px);
-  font-weight: 620;
-  letter-spacing: -0.035em;
-  line-height: 1.12;
-  text-wrap: pretty;
-  margin-block: 9px 8px;
+  font:
+    700 clamp(22px, 8.4cqi, 27px) / 1.06 Georgia,
+    "Times New Roman",
+    serif;
+  letter-spacing: -0.038em;
+  text-wrap: balance;
+  margin-bottom: 8px;
 }
 .alx .press-content h3 span {
-  color: var(--gray);
-  font-weight: 400;
-  font-size: 0.82em;
+  display: inline-block;
+  color: var(--text);
+  font:
+    500 0.8em / 1 var(--font-geist-sans),
+    sans-serif;
 }
 .alx .press-content p {
-  font-size: clamp(15px, 1.15vw, 17px);
-  line-height: 1.45;
+  font-size: clamp(15px, 1.1vw, 16px);
+  line-height: 1.4;
   text-wrap: pretty;
-  color: var(--text2);
+  color: var(--text);
   letter-spacing: -0.013em;
 }
 .alx .press-content .press-also {
@@ -89,22 +218,40 @@
 }
 .alx .press-foot {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 1px solid var(--line);
-  padding-top: clamp(18px, 3vh, 34px);
-  margin-top: clamp(22px, 4vh, 42px);
+  margin-top: clamp(22px, 3vh, 42px);
 }
 .alx .press-foot h2 {
-  letter-spacing: 0.065em;
-  text-transform: uppercase;
-  margin-bottom: 12px;
+  position: relative;
+  width: fit-content;
+  rotate: -3deg;
+  font: 600 28px / 1.05 var(--pen);
+  letter-spacing: -0.03em;
+  margin-bottom: 9px;
+}
+.alx .press-foot h2::before {
+  content: "";
+  position: absolute;
+  inset: 62% -4% 6% -2%;
+  background: var(--c);
+  z-index: -1;
+  clip-path: polygon(1% 20%, 77% 2%, 99% 15%, 100% 88%, 0 100%);
+  opacity: 0.65;
+}
+.alx .press-foot section + section h2::before {
+  background: #ffd34d;
+}
+html[data-theme="dark"] .alx .press-foot h2::before {
+  opacity: 0.4;
 }
 .alx .press-brief + .press-brief {
   margin-top: 14px;
 }
 .alx .press-brief h3 {
-  font-size: clamp(17px, 1.4vw, 21px);
-  letter-spacing: -0.025em;
-  margin-block: 6px 0;
+  font:
+    620 clamp(17px, 1.4vw, 20px) / 1.16 var(--font-geist-sans),
+    sans-serif;
+  letter-spacing: -0.035em;
+  margin-block: 5px 0;
 }
 .alx .press-content a:is(:hover, :focus-visible) h3 {
   text-decoration: underline;
@@ -112,36 +259,55 @@
   text-decoration-thickness: 1px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .alx .press-art img {
-    transition: transform 320ms var(--settle);
+  .alx .is-open .press-story {
+    animation: press-land 580ms var(--settle) var(--land) backwards;
   }
-  .alx .press-content a:hover img {
-    transform: scale(1.035);
+  .alx .is-open .press-foot {
+    animation: press-land 560ms var(--settle) 490ms backwards;
+  }
+  .alx .is-open .press-sticker {
+    animation: folio-stick 420ms ease-out calc(var(--land) + 330ms) backwards;
+  }
+  .alx .is-open :is(.press-note, .press-circle) path {
+    stroke-dasharray: 1;
+    animation: folio-draw 510ms ease-out calc(var(--land) + 360ms) backwards;
+  }
+  @keyframes press-land {
+    from {
+      opacity: 0;
+      transform: translateY(20px) scale(0.965);
+    }
+  }
+  .alx .press-story,
+  .alx .press-sticker,
+  .alx .press-content h3 span {
+    transition:
+      rotate 370ms var(--lift),
+      translate 370ms var(--settle);
+  }
+  .alx .press-story:is(:hover, :focus-within) {
+    rotate: 0deg;
+    translate: 0 -4px;
+  }
+  .alx .press-story:is(:hover, :focus-within) .press-sticker {
+    rotate: -3deg;
+    translate: 0 -4px;
+  }
+  .alx .press-content a:is(:hover, :focus-visible) h3 span {
+    translate: 2px -2px;
   }
 }
 @media (max-width: 860px) {
   .alx .press-leads,
   .alx .press-foot {
     grid-template-columns: 1fr;
-    gap: 25px;
+    gap: 28px;
   }
   .alx .press-content {
-    padding: 20px clamp(16px, 4vw, 32px) 32px;
-    max-width: 620px;
-  }
-  .alx .press-art {
-    margin-bottom: 12px;
-    aspect-ratio: 1.88;
-  }
-  .alx .press-credit time,
-  .alx .press-foot h2 {
-    font-size: 11px;
+    padding: 22px clamp(22px, 5vw, 32px) 32px;
+    max-width: 530px;
   }
   .alx .press-foot {
-    padding-top: 20px;
-    margin-top: 24px;
-  }
-  .alx .press-foot h2 {
-    margin-bottom: 7px;
+    margin-top: 28px;
   }
 }

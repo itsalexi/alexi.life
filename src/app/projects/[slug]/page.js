@@ -101,12 +101,10 @@ export default async function ProjectDetailPage({ params }) {
       next={found?.next ?? (found ? null : folder.items[0])}
       hero={heroSrc}
       heroSize={heroSize}
-      heroKind="ui"
+      heroKind="project"
       links={links}
       chips={getProjectTechLabels(project.techStack || []).slice(0, 6)}
-      chipsLabel="Stack"
       headings={headings}
-      docLabel="Case study"
       readTime={calculateReadingTime(content)}
     >
       <FrameMarkdown content={content} headings={headings} skip={heroSrc} />

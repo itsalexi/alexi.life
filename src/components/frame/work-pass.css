@@ -1,0 +1,284 @@
+/* The card, cord and hand-drawn cue scale as one piece of artwork. */
+@property --wp-turn {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.alx .work-pass {
+  position: relative;
+  container-type: inline-size;
+  width: min(100%, 458px);
+  margin-inline: auto;
+  aspect-ratio: 100 / 110;
+}
+.wp-loop {
+  position: absolute;
+  width: 84%;
+  left: 10%;
+  top: 1%;
+  transform: rotate(4deg);
+  filter: drop-shadow(1px 5px 3px #281a2722);
+}
+.alx .wp-flip {
+  position: absolute;
+  width: 74%;
+  height: 74cqw;
+  top: 21cqw;
+  left: 13%;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.wp-card {
+  position: absolute;
+  inset: 0;
+  perspective: 280cqw;
+  --wp-turn: 0;
+  transform-origin: 50% 4cqw;
+  transform: rotate(4deg);
+}
+.wp-flip[data-flipped="true"] .wp-card {
+  transform: rotate(-3deg);
+  --wp-turn: 180;
+}
+.wp-side {
+  position: absolute;
+  inset: 0;
+  padding: 7.6cqw 5cqw 0;
+  background: linear-gradient(122deg, #fff, #f8f8fb 72%, #ebedf0);
+  border-radius: 5cqw;
+  border: 1px solid #0001;
+  box-shadow:
+    inset 0 0 0 0.72cqw #ffffffac,
+    inset 0 0 0 1cqw #d4d4de,
+    0 0.65cqw #b4b6c6,
+    0 0.85cqw #81839b,
+    0 2cqw 4cqw #160e2826;
+  /* Hide the far side explicitly. Some WebKit ports draw both sides. */
+  transform: rotateY(calc(var(--wp-turn) * 1deg));
+  opacity: calc(90 - var(--wp-turn));
+  color: #202125;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.wp-clip {
+  position: absolute;
+  width: 20%;
+  height: 4%;
+  top: 3.3%;
+  left: 40%;
+  border-radius: 2cqw;
+  background: #59575d;
+  box-shadow: inset 0 0.6cqw 0.6cqw #20110577;
+}
+.wp-clip::after,
+.wp-clip::before {
+  content: "";
+  position: absolute;
+}
+.wp-clip::after {
+  bottom: 0;
+  left: 19%;
+  width: 62%;
+  height: 440%;
+  border-radius: 2cqw;
+  background: linear-gradient(
+    100deg,
+    #f2f5fa 2%,
+    #737781 26%,
+    #dfe3ed 51%,
+    #a4a5b0 61%,
+    #62626a 92%
+  );
+  box-shadow:
+    inset 0 -0.8cqw #2f2f3788,
+    0 2px 6px #1112196b;
+}
+.wp-clip::before {
+  z-index: 1;
+  bottom: 150%;
+  left: 40%;
+  width: 20%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 1px 3px white,
+    0 2px 2px #1715268c;
+  background: #888b98;
+}
+.wp-company,
+.wp-id,
+.wp-sign,
+.wp-strip,
+.wp-cue {
+  display: flex;
+  align-items: center;
+}
+.wp-company {
+  gap: 2cqw;
+  font-size: 4.8cqw;
+  font-weight: 660;
+  letter-spacing: -0.045em;
+}
+.wp-company img {
+  width: 8.6cqw;
+  height: 8.6cqw;
+  object-fit: contain;
+  border-radius: 2.4cqw;
+  box-shadow: 0 2px 9px #0002;
+}
+.wp-company .wp-wide {
+  width: 17cqw;
+  padding: 1cqw;
+}
+.wp-id {
+  margin-block: 3.1cqw 1.4cqw;
+  gap: 4cqw;
+}
+.wp-id img {
+  width: 24cqw;
+  height: 29cqw;
+  object-fit: cover;
+  border-radius: 2.3cqw;
+  filter: grayscale(1);
+}
+.wp-id b {
+  display: block;
+  font-size: 8.9cqw;
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 0.94;
+}
+.wp-id small {
+  display: block;
+  font-size: 3.6cqw;
+  margin-top: 1.7cqw;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+.wp-sign {
+  justify-content: space-between;
+  font-size: 3.5cqw;
+  letter-spacing: -0.035em;
+}
+.wp-sign span {
+  font:
+    600 7.7cqw / 1.15 var(--folio-hand),
+    cursive;
+  color: #1241bc;
+  transform: rotate(-9deg);
+  margin-left: 2cqw;
+  text-decoration: underline;
+  text-decoration-thickness: 0.4cqw;
+  text-underline-offset: -0.5cqw;
+  text-decoration-skip-ink: none;
+}
+.wp-strip {
+  position: absolute;
+  bottom: 3.8cqw;
+  inset-inline: 4.5cqw;
+  justify-content: space-between;
+  border-top: 0.55cqw solid var(--cord);
+  padding-top: 1.8cqw;
+  font:
+    600 3cqw / 1 ui-monospace,
+    monospace;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+.wp-strip i {
+  height: 6cqw;
+  width: 29cqw;
+  background: repeating-linear-gradient(
+    90deg,
+    #201d24 0 0.7cqw,
+    transparent 0.7cqw 1.5cqw,
+    #201d24 1.5cqw 1.8cqw,
+    transparent 1.8cqw 2.4cqw,
+    #201d24 2.4cqw 3.5cqw,
+    transparent 3.5cqw 4cqw,
+    #201d24 4cqw 4.25cqw,
+    transparent 4.25cqw 4.8cqw
+  );
+}
+.wp-back {
+  transform: rotateY(calc((var(--wp-turn) - 180) * 1deg));
+  opacity: calc(var(--wp-turn) - 90);
+}
+.wp-back::before {
+  display: block;
+  content: "";
+  height: 10cqw;
+  margin: 1.7cqw -5cqw 4.6cqw;
+  background: linear-gradient(118deg, #17171f, #393940 32%, #17171b 55%);
+}
+.wp-note {
+  display: block;
+  font:
+    600 6cqw / 1.22 var(--folio-hand),
+    cursive;
+  letter-spacing: -0.01em;
+  color: #163778;
+  transform: rotate(-2deg);
+  background:
+    linear-gradient(transparent calc(100% - 1px), #abc1f675 0) 0 0 / 100% 1.22em;
+}
+.wp-back svg {
+  position: absolute;
+  bottom: 2.8cqw;
+  right: 4cqw;
+  width: 16cqw;
+  color: var(--cord);
+  transform: rotate(12deg);
+  background: #f8f8fb;
+  border-radius: 22%;
+  z-index: 1;
+}
+.wp-back .wp-strip {
+  bottom: 5.5cqw;
+  padding-top: 2.5cqw;
+}
+.wp-cue {
+  position: absolute;
+  top: 80.5cqw;
+  left: 25%;
+  gap: 1.6cqw;
+  font:
+    600 5.8cqw / 1 var(--folio-hand),
+    cursive;
+  white-space: nowrap;
+  transform: rotate(-4deg);
+}
+.wp-cue svg {
+  width: 16cqw;
+  margin-top: -3cqw;
+}
+.folio-story .fp .wp-flip:focus-visible {
+  outline: none;
+}
+.wp-flip:focus-visible .wp-side {
+  outline: 3px solid var(--fig);
+  outline-offset: 5px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wp-card {
+    transition:
+      --wp-turn 0.76s cubic-bezier(0.3, 0.15, 0.14, 1.16),
+      transform 0.76s cubic-bezier(0.3, 0.15, 0.14, 1.16),
+      scale 0.2s ease-out;
+  }
+  .wp-flip:active .wp-card {
+    scale: 0.98;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .wp-flip[data-flipped="false"]:hover .wp-card {
+    transform: rotate(1deg);
+    --wp-turn: 11;
+  }
+  .wp-flip[data-flipped="true"]:hover .wp-card {
+    transform: rotate(-1deg);
+    --wp-turn: 169;
+  }
+}

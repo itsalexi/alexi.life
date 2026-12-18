@@ -1,0 +1,679 @@
+/* Miniature objects. Dimensions use the width of .fp-object. */
+.alx .fo-print {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  cursor: zoom-in;
+}
+.fo-print img {
+  object-fit: cover;
+}
+.fo-cue {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  position: absolute;
+  font:
+    600 max(20px, 5.8cqw) / 1 var(--folio-hand),
+    cursive;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  white-space: nowrap;
+  rotate: -5deg;
+}
+.fo-cue svg {
+  width: 16cqw;
+}
+.fo-computer,
+.fo-ticket,
+.fo-journal,
+.fo-film {
+  position: relative;
+}
+.fo-computer {
+  padding: 3cqw 0 11cqw;
+  rotate: 2deg;
+}
+.fo-monitor {
+  position: relative;
+  width: 92%;
+  margin: auto;
+  background: linear-gradient(145deg, #f3f0e2, #d9d5c2 80%, #b4b09f);
+  color: #514f45;
+  border-radius: 5cqw;
+  padding: 5cqw 5cqw 1cqw;
+  box-shadow:
+    inset 0.3cqw 0.5cqw 0.5cqw #ffffff9c,
+    inset -0.15cqw -0.7cqw 0.7cqw #686556a1,
+    0 0.7cqw 0.2cqw #999584,
+    0 3cqw 5cqw -2cqw #1c191970;
+  z-index: 1;
+}
+.fo-bezel {
+  padding: 2.3cqw;
+  background: linear-gradient(155deg, #5b584c 55%, #c9c7ba 80%);
+  border-radius: 3cqw;
+  box-shadow:
+    0 0.4cqw 0.3cqw #fff9,
+    inset 0.2cqw 0.3cqw 0.6cqw #3531266b;
+}
+.fo-display {
+  position: relative;
+  aspect-ratio: 1.61;
+  overflow: hidden;
+  border-radius: 1.9cqw;
+  background: #151721;
+  box-shadow: 0 0 0 0.44cqw #2c2c27;
+}
+.fo-display > div {
+  height: 100%;
+}
+.fo-display .fo-print img {
+  object-fit: contain;
+}
+.fo-display::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(#1222490a 0 1px, transparent 1px 3px),
+    linear-gradient(120deg, #fff2, transparent 42%);
+  box-shadow: inset 0 0 2cqw #1b1c2952;
+}
+.fo-console {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3cqw;
+  position: absolute;
+  inset: 0;
+  padding: 5cqw;
+  color: #eaffbb;
+  font:
+    600 3.6cqw / 1.25 ui-monospace,
+    monospace;
+}
+.fo-console small {
+  color: #9caeef;
+  font-size: 2.65cqw;
+}
+.fo-console i {
+  display: inline-block;
+  background: currentColor;
+  height: 1em;
+  width: 0.45em;
+  vertical-align: text-bottom;
+  margin-left: 0.35em;
+}
+.fo-panel {
+  display: flex;
+  align-items: center;
+  gap: 4cqw;
+  height: 11cqw;
+}
+.fo-panel b {
+  font:
+    700 4cqw / 1 Georgia,
+    serif;
+  letter-spacing: -0.05em;
+  text-shadow: 0 1px #fffd;
+  color: #68655b;
+}
+.fo-panel i {
+  width: 16cqw;
+  height: 3.2cqw;
+  background: repeating-linear-gradient(
+    90deg,
+    #504f44 0 0.5cqw,
+    transparent 0.5cqw 1.75cqw
+  );
+  margin-left: auto;
+}
+.alx .fo-panel button {
+  display: grid;
+  place-items: center;
+  width: max(32px, 10cqw);
+  height: max(32px, 10cqw);
+  margin-right: -1.7cqw;
+}
+.fo-panel :where(button) span {
+  width: 6.5cqw;
+  height: 5cqw;
+  border-radius: 1cqw;
+  background: linear-gradient(#eceadf, #c2bfad);
+  box-shadow:
+    0 0 0 0.32cqw #615f54,
+    0 0.6cqw 0.25cqw #6d6c60;
+}
+.fo-panel :where(button) span::before {
+  content: "";
+  display: block;
+  width: 1.8cqw;
+  height: 1.8cqw;
+  translate: -5cqw 1.6cqw;
+  border-radius: 100%;
+  background: #87d386;
+  box-shadow:
+    0 0 0.7cqw #6aff6f,
+    inset 0 0.2cqw 0.4cqw #20372791;
+}
+.fo-panel button:active span {
+  translate: 0 0.4cqw;
+}
+.fo-monitor .folio-sticker {
+  position: absolute;
+  width: 17cqw;
+  right: -4cqw;
+  top: -5cqw;
+  rotate: 14deg;
+}
+.fo-stand {
+  width: 51%;
+  height: 8cqw;
+  background: linear-gradient(#88867a 10%, #dad5c2);
+  margin-inline: auto;
+}
+.alx .fo-board {
+  position: relative;
+  display: grid;
+  gap: 0.9cqw;
+  padding: 1.3cqw 2.4cqw;
+  width: 98%;
+  height: 16cqw;
+  margin: -2.5cqw auto 0;
+  transform: perspective(85cqw) rotateX(43deg);
+  border-radius: 1cqw;
+  background: #d2cebf;
+  box-shadow:
+    0 0.6cqw #a39f91,
+    0 1.5cqw #827e6f,
+    0 3cqw 3cqw -1cqw #12111966;
+}
+.fo-board span {
+  background: repeating-linear-gradient(
+    90deg,
+    #fffdf0 0 5.15%,
+    #625f53 5.4% 6.25%
+  );
+  box-shadow: 0 0.65cqw 0.1cqw #716d60;
+}
+.fo-board span:nth-child(2) {
+  background-position: 2cqw 0;
+}
+.fo-board span:nth-child(3) {
+  background-position: 3.6cqw 0;
+}
+.fo-board span:last-child {
+  background: linear-gradient(
+    90deg,
+    #fffcf0 16%,
+    #6b675b 16% 17%,
+    #fffcf0 17% 23%,
+    #6b675b 23% 24%,
+    #fffcf0 24% 70%,
+    #6b675b 70% 71%,
+    #fffcf0 71% 82%,
+    #6b675b 82% 83%,
+    #ffcf57 83%
+  );
+}
+.fo-board:active span:last-child {
+  translate: 0 0.62cqw;
+  box-shadow: none;
+}
+.fo-computer .fo-cue {
+  bottom: 0.8cqw;
+  left: 26%;
+}
+
+/* A numbered, perforated event ticket. Its lower stub doubles as an ink stamp. */
+.fo-ticket {
+  width: 91%;
+  margin: 0 auto;
+  rotate: 4deg;
+  padding: 4cqw 0 15cqw;
+  color: #25121d;
+}
+.fo-ticket.upright {
+  width: 66%;
+}
+.fo-stock {
+  position: relative;
+  padding: 0 2.3cqw;
+  background: linear-gradient(108deg, #ff6699, #ff4684 65%, #f43b78);
+  border-radius: 1.8cqw;
+  box-shadow:
+    inset 0 1px #fff7,
+    0 1px 1px #35142444,
+    0 3cqw 5cqw -2cqw #36182265;
+}
+.fo-event {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2cqw;
+  min-height: 9.3cqw;
+  letter-spacing: -0.03em;
+  font-size: 3.1cqw;
+  line-height: 1.1;
+}
+.fo-event span {
+  white-space: nowrap;
+  font-weight: 600;
+}
+.fo-ticket .fo-print {
+  height: 51cqw;
+  background: #321628;
+}
+.fo-ticket.upright .fo-print {
+  height: 62cqw;
+}
+.fo-ticket.upright img {
+  object-position: 50% 40%;
+}
+.fo-stock .folio-sticker {
+  width: 18cqw;
+  position: absolute;
+  left: -6.8cqw;
+  bottom: 12cqw;
+  rotate: -19deg;
+}
+.fo-ticket-title {
+  position: absolute;
+  bottom: 14cqw;
+  left: 11cqw;
+  font-weight: 900;
+  font-size: 9cqw;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  color: white;
+  rotate: -3deg;
+  pointer-events: none;
+  -webkit-text-stroke: 1.2cqw #241720;
+  paint-order: stroke fill;
+  text-shadow: 0 0.82cqw 0 #241720;
+}
+.alx .fo-stub {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  justify-content: space-between;
+  width: 100%;
+  height: max(44px, 15cqw);
+  margin-top: 3cqw;
+  border-top: 0.45cqw dashed #47182a;
+}
+.fo-stub strong {
+  font-size: 5cqw;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.fo-ticket .fo-stub i {
+  width: 30%;
+  height: 9cqw;
+  background: repeating-linear-gradient(
+    90deg,
+    #25121d 0 0.7cqw,
+    transparent 0.7cqw 1cqw,
+    #25121d 1cqw 1.23cqw,
+    transparent 1.23cqw 1.7cqw,
+    #25121d 1.7cqw 2.11cqw,
+    transparent 2.11cqw 2.6cqw
+  );
+}
+.fo-stub .fo-cue {
+  top: 100%;
+  right: 4%;
+  rotate: -9deg;
+}
+.fo-stub .fo-imprint {
+  position: absolute;
+  bottom: 159%;
+  right: -5cqw;
+  color: #fc326e;
+  background: #ffe97a;
+  font:
+    900 4.4cqw / 1.24 ui-monospace,
+    monospace;
+  letter-spacing: -0.06em;
+  text-transform: uppercase;
+  border: 1cqw double;
+  padding: 1cqw 1.8cqw;
+  rotate: -13deg;
+  box-shadow: 0 0.2cqw 1cqw #14151e42;
+}
+.fo-ticket.upright .fo-imprint {
+  bottom: 203%;
+}
+.fo-burst {
+  pointer-events: none;
+  position: absolute;
+  top: 53%;
+  left: 50%;
+  display: none;
+}
+.fo-burst i {
+  position: absolute;
+  rotate: var(--turn);
+  background: #ffcf27;
+  width: 1.6cqw;
+  height: 3.3cqw;
+}
+.fo-burst i:nth-child(3n) {
+  background: #5470ff;
+}
+.fo-burst i:nth-child(3n + 1) {
+  background: #ff6593;
+}
+@keyframes fo-pop {
+  0% {
+    transform: translateY(-9cqw) scale(0.5);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(calc(-1 * var(--distance))) rotate(222deg);
+    opacity: 0;
+  }
+}
+/* A strip of negatives and a bound notebook, both from Writing. */
+.fo-film {
+  padding: 2cqw 4cqw 0;
+  text-align: center;
+}
+.fo-negative {
+  position: relative;
+  rotate: 3.6deg;
+  padding: 5cqw 2cqw;
+  background: #181819;
+  box-shadow: 0 3cqw 5cqw -2cqw #17162662;
+}
+.fo-negative::before,
+.fo-negative::after {
+  content: "";
+  position: absolute;
+  left: 1.7cqw;
+  right: 1.7cqw;
+  top: 1cqw;
+  height: 2.9cqw;
+  background: repeating-linear-gradient(
+    90deg,
+    #edece8 0 3.2cqw,
+    transparent 3.2cqw 5.1cqw
+  );
+}
+.fo-negative::after {
+  top: auto;
+  bottom: 1cqw;
+}
+.fo-negative .fo-print {
+  height: 61cqw;
+  overflow: hidden;
+}
+.fo-negative .folio-sticker {
+  width: 22cqw;
+  position: absolute;
+  left: -5cqw;
+  top: -5cqw;
+  rotate: -15deg;
+}
+
+.fo-transport {
+  display: flex;
+  gap: 3cqw;
+  align-items: center;
+  justify-content: center;
+  margin: 6cqw auto 1cqw;
+  font:
+    600 14px ui-monospace,
+    monospace;
+}
+.alx .fo-transport button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 2px 9px #15112026;
+  font-size: 22px;
+}
+.fo-film p {
+  font:
+    600 5cqw / 1 var(--folio-hand),
+    cursive;
+  letter-spacing: -0.04em;
+  margin-top: 3cqw;
+  rotate: -2deg;
+}
+.fo-journal {
+  padding: 2cqw 9cqw 4cqw 6cqw;
+}
+.fo-page {
+  position: relative;
+  rotate: -4deg;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 0 10%,
+      #fa8b8b 10% 10.2%,
+      transparent 10.2%
+    ),
+    repeating-linear-gradient(
+      #fffdf4 0 calc(6.5cqw - 1px),
+      #aac4f0 calc(6.5cqw - 1px) 6.5cqw
+    );
+  border-radius: 0.6cqw 2cqw 2cqw 0.6cqw;
+  box-shadow:
+    1px 1px 4px #17162666,
+    0 0.5cqw #eae8dd,
+    0 0.7cqw #c6c5bf,
+    0 1.3cqw #fffef7,
+    0 2.3cqw #3362df,
+    0 2.8cqw #143587,
+    0 5cqw 6cqw -1cqw #17162654;
+  padding: 7cqw 6cqw 2cqw 12cqw;
+  color: #222f62;
+}
+.fo-coils {
+  position: absolute;
+  top: 4cqw;
+  bottom: 2cqw;
+  left: -3cqw;
+  width: 8cqw;
+  background:
+    radial-gradient(circle at 83% 50%, #1d1a26 1cqw, transparent 1.35cqw) 0 0 /
+    100% 7.1cqw;
+}
+.fo-coils::after {
+  content: "";
+  position: absolute;
+  inset: 0 1.2cqw 0 0;
+  background:
+    linear-gradient(
+      transparent 34%,
+      #11111b 37%,
+      #8a8a92 42%,
+      #191821 55%,
+      #191821 62%,
+      transparent 66%
+    )
+    0 0 / 100% 7.1cqw;
+  filter: drop-shadow(0 1px 2px #1c173c6b);
+}
+.fo-ruled {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  font:
+    600 2.7cqw / 1.6 ui-monospace,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  perspective: 240cqw;
+}
+.fo-leaf {
+  position: relative;
+  width: 100%;
+  height: 53cqw;
+  margin-top: 4.7cqw;
+  rotate: 2.6deg;
+  text-transform: none;
+}
+.fo-front,
+.fo-reverse {
+  position: absolute;
+  inset: 0;
+  padding: 1.9cqw;
+  background: #fff;
+  box-shadow:
+    0 0.5cqw 2cqw #1a192436,
+    0 2.5cqw 4cqw -1cqw #1c142834;
+}
+.fo-front .folio-sticker {
+  position: absolute;
+  width: 20cqw;
+  bottom: -5cqw;
+  left: -7.5cqw;
+  rotate: -14deg;
+}
+.fo-front img {
+  object-position: 50% 34%;
+}
+.fo-reverse {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 5cqw;
+  rotate: -2deg;
+  font:
+    600 4.8cqw / 1.08 var(--folio-hand),
+    cursive;
+  letter-spacing: -0.025em;
+  color: #173897;
+  background: #fffdf5;
+}
+.fo-reverse i {
+  align-self: end;
+  font-style: normal;
+  margin-top: 2cqw;
+}
+.fo-leaf[data-turned="false"] .fo-reverse,
+.fo-leaf[data-turned="true"] .fo-front {
+  visibility: hidden;
+  transform: rotateY(90deg);
+}
+.alx .fo-turn {
+  display: block;
+  margin: 3.5cqw auto 0;
+  font:
+    600 max(21px, 5.4cqw) / 1 var(--folio-hand),
+    cursive;
+  letter-spacing: -0.04em;
+  min-height: 44px;
+}
+.fo-page .fo-turn span {
+  display: inline-block;
+  font-family: system-ui;
+  font-size: 0.8em;
+}
+.fo-pencil {
+  position: absolute;
+  right: -5cqw;
+  top: 11cqw;
+  rotate: 12deg;
+  width: 4.8cqw;
+  height: 54cqw;
+  background: linear-gradient(90deg, #f2a600 24%, #ffd34d 25% 71%, #ee9000 72%);
+  filter: drop-shadow(0.5cqw 1.1cqw 0.6cqw #17162654);
+}
+.fo-pencil::before {
+  content: "";
+  position: absolute;
+  inset: -4cqw 0 auto;
+  height: 10cqw;
+  border-radius: 1.5cqw 1.5cqw 0 0;
+  background: linear-gradient(#ff888d 50%, #959697 50%, #dedede 80%, #939393);
+}
+.fo-pencil::after {
+  content: "";
+  position: absolute;
+  inset: 99% 0 auto;
+  height: 9cqw;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: linear-gradient(#fdd6b5 68%, #282526 69%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fo-negative .fo-print img {
+    animation: fo-advance 0.4s var(--settle);
+  }
+  .fo-burst {
+    display: block;
+  }
+  .fo-burst i {
+    animation: fo-pop 0.7s ease-out both;
+  }
+  .fo-ticket .fo-stub .fo-imprint {
+    animation: fo-stamp 0.34s ease-out both;
+  }
+  .fo-console {
+    animation: fo-light 0.36s var(--settle) both;
+  }
+  .alx .fo-board,
+  .alx .fo-transport button,
+  .fo-page .fo-turn span,
+  .fo-ticket .fo-stub i {
+    transition:
+      scale 0.35s var(--lift),
+      rotate 0.4s var(--lift);
+  }
+  .fo-board:hover,
+  .fo-stub:hover i,
+  .fo-transport button:hover {
+    scale: 1.04;
+  }
+  .fo-transport button:active {
+    scale: 0.91;
+  }
+  .fo-turn:hover span {
+    rotate: 80deg;
+  }
+  .fo-front,
+  .fo-reverse {
+    transition:
+      transform 0.25s ease-out 0.24s,
+      visibility 0s 0.24s;
+  }
+  .fo-leaf[data-turned="false"] .fo-reverse,
+  .fo-leaf[data-turned="true"] .fo-front {
+    transition:
+      transform 0.24s ease-in,
+      visibility 0s 0.24s;
+  }
+}
+@keyframes fo-stamp {
+  0% {
+    transform: scale(1.9) rotate(9deg);
+    opacity: 0;
+  }
+  66% {
+    transform: scale(0.94);
+  }
+}
+@keyframes fo-light {
+  from {
+    transform: scaleY(0.04);
+    opacity: 0;
+  }
+}
+
+@keyframes fo-advance {
+  from {
+    opacity: 0.2;
+    transform: translateX(8%);
+  }
+}
