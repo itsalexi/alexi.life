@@ -1,8 +1,4 @@
-// Everything on the about canvas, in world coordinates (px at 100% zoom). Chapters are
-// Figma-style sections at different sizes and slight angles, strung along one path; each
-// holds photos, toys and a short headline in its own local coordinates. Items with a pin
-// carry Alexi's comment; `cur` is what his cursor says when it drifts by.
-
+// World coordinates are CSS pixels at 100% zoom. Phone layouts stack vertically.
 const A = "/images/about";
 const L = "/images/about/life";
 const H = "/images/hackathons";
@@ -40,21 +36,57 @@ export const IMG = {
   yard: { src: `${H}/yardshtick.webp`, w: 1280, h: 1707 },
   hakot: { src: `${H}/hakot.jpeg`, w: 960, h: 1280 },
   crystal: { src: `${H}/crystal.webp`, w: 1280, h: 720 },
+  audience: { src: `${T}/null-1762345057886.webp`, w: 1440, h: 1080 },
+  stage: { src: `${T}/null-1762345061906.webp`, w: 1440, h: 1080 },
+  slides: { src: `${T}/null-1762345062040.webp`, w: 1440, h: 1080 },
   talk: { src: `${T}/null-1762345062233.webp`, w: 1440, h: 1080 },
 };
 
-// p(img, x, y, width, extras): a photo frame
-const p = (img, x, y, width, extra = {}) => ({
-  ...IMG[img],
-  key: `${img}-${x}`,
-  x,
-  y,
-  width,
-  height: Math.round((width * IMG[img].h) / IMG[img].w),
-  rot: 0,
-  ...extra,
-});
-
+const logos = [
+  {
+    name: "Ode with Anthropic",
+    when: "Now",
+    src: "/images/logos/ode.png",
+    bg: "#faf9f7",
+    href: "/work/ode",
+    role: "AI engineering intern",
+    color: "#ef7746",
+    story: "I help teams use Claude in the tools they already work in.",
+  },
+  {
+    name: "NextPay",
+    when: "2025 – 26",
+    role: "Software engineer intern",
+    color: "#5470ff",
+    story:
+      "I was shipping code at NextPay while taking 14 units of math. The code was going better than the math.",
+    src: "/images/logos/nextpay.webp",
+    bg: "#5470ff",
+    href: "/work/nextpay",
+  },
+  {
+    name: "Swarm",
+    role: "Software engineer intern",
+    color: "#8268e8",
+    story:
+      "I mapped where 2,711 compliance requirements overlap so teams could reuse their evidence.",
+    when: "2026",
+    src: "/images/logos/swarm.webp",
+    bg: "#0b0b18",
+    href: "/work/swarm",
+  },
+  {
+    name: "Bytespace",
+    role: "Product engineer",
+    color: "#c88120",
+    story:
+      "I worked on how Bot0 remembers things, connects to other apps and runs workflows.",
+    when: "2026",
+    src: "/images/logos/bytespace.webp",
+    bg: "#f1ead9",
+    href: "/work/bytespace",
+  },
+];
 export const SECTIONS = [
   {
     id: "hello",
@@ -65,352 +97,101 @@ export const SECTIONS = [
     bare: true,
     chapter: "Hello",
     say: "hey! i’ll build this as we go",
-    photos: [
-      p("shibuya", 840, 60, 340, {
-        rot: 2.5,
-        name: "me.jpg",
-        pin: "hi, that’s me",
-        cur: "Shibuya, Jul 2026",
-      }),
-      p("me", 1010, 580, 180, { rot: -4, name: "also-me.jpg", cur: "also me" }),
-    ],
+    anchor: { x: 1340, y: 460 },
   },
+
   {
     id: "origins",
-    x: 1450,
-    y: 0,
-    w: 1270,
-    h: 1120,
-    rot: -1.2,
+    x: 1540,
+    y: 100,
+    w: 1300,
+    h: 800,
+    phoneH: 919,
+    chapter: "Origins",
     label: "Origins",
     color: "#ffd34d",
-    ink: "#1d1d1f",
-    chapter: "Origins",
-    say: "where it all started",
-    mono: "Age 7 → 2020",
-    title: "It started with three radio buttons.",
-    line: "Click one, a picture changed. I was 7.",
-    words: { x: 60, y: 60, w: 720 },
-    photos: [
-      p("baby", 60, 290, 240, {
-        name: "v0.jpg",
-        pin: "version zero",
-        cur: "no features yet",
-      }),
-    ],
-    toys: [
-      {
-        kind: "vb",
-        x: 340,
-        y: 290,
-        w: 400,
-        name: "Form1.frm",
-        when: "Age 7",
-        pin: "my aunts and uncles made this in Visual Basic",
-      },
-      {
-        kind: "icy",
-        x: 790,
-        y: 290,
-        w: 400,
-        name: "icyfox.exe",
-        when: "Soon after",
-        pin: "my Firefox copy. seven versions of it",
-      },
-      {
-        kind: "wix",
-        x: 60,
-        y: 700,
-        w: 580,
-        name: "my-first-site.wix",
-        when: "Age 9-ish",
-        pin: "Wix pages about games and toys i liked",
-      },
-      {
-        kind: "sketch",
-        x: 930,
-        y: 700,
-        w: 270,
-        name: "sketch.html",
-        when: "2020",
-        pin: "The Odin Project, during the pandemic",
-      },
-    ],
+    ink: "#241b05",
+    say: "try the buttons in Form1",
   },
   {
     id: "ateneo",
-    x: 3000,
-    y: 250,
-    w: 1250,
-    h: 1100,
-    rot: 1,
+    x: 3110,
+    y: 340,
+    w: 1300,
+    h: 800,
+    phoneH: 998,
+    chapter: "Ateneo",
     label: "Ateneo",
     color: "#0d99ff",
-    ink: "#ffffff",
-    chapter: "Ateneo",
-    say: "try the what-if",
-    mono: "2024 → now · CS at Ateneo · DOST scholar",
-    title: "Tools for my classmates.",
-    line: "Enlistment, grades, finals week. Problems I had too.",
-    link: { label: "Open Built", href: "/?folder=built" },
-    words: { x: 60, y: 60, w: 560 },
-    photos: [
-      p("qpiTalk", 660, 60, 530, {
-        name: "qpi-calculator.jpg",
-        pin: "9,600+ sessions, #2 on Google",
-        cur: "the QPI Calculator, on a big screen",
-      }),
-      p("podium", 60, 400, 320, { rot: -1.5, name: "talk.jpg" }),
-      p("lanyards", 940, 400, 250, { rot: 2, name: "org-life.jpg" }),
-      p("stairs", 60, 780, 330, {
-        rot: 1,
-        name: "org-team.jpg",
-        cur: "the stairwell photoshoot",
-      }),
-      p("sose", 430, 780, 290, { rot: -1.2, name: "sose.jpg" }),
-      p("outreach", 770, 790, 260, {
-        rot: 1.8,
-        name: "outreach.jpg",
-        cur: "Christmas outreach",
-      }),
-    ],
-    toys: [
-      {
-        kind: "qpi",
-        x: 420,
-        y: 400,
-        w: 480,
-        name: "qpi-whatif.html",
-        when: "Finals week",
-      },
-    ],
+    ink: "#fff",
+    say: "change a grade and watch the QPI",
   },
   {
     id: "work",
-    x: 4400,
-    y: 0,
-    w: 1250,
-    h: 850,
-    rot: -0.8,
+    x: 4730,
+    y: 130,
+    w: 1300,
+    h: 800,
+    phoneH: 1060,
+    chapter: "Work",
     label: "Work",
     color: "#5470ff",
-    ink: "#ffffff",
-    chapter: "Work",
-    say: "what i’m working on now",
-    mono: "2025 → now",
-    title: "Building AI products at Ode with Anthropic.",
-    line: "Before that, fintech at NextPay and compliance at Swarm.",
-    link: { label: "See the work", href: "/?folder=work" },
-    words: { x: 60, y: 60, w: 600 },
-    logos: [
-      {
-        name: "Ode with Anthropic",
-        when: "Now",
-        src: "/images/logos/ode.png",
-        bg: "#faf9f7",
-        href: "/work/ode",
-        pin: "building here now",
-      },
-      {
-        name: "NextPay",
-        when: "2025 – 26",
-        src: "/images/logos/nextpay.webp",
-        bg: "#5470ff",
-        href: "/work/nextpay",
-      },
-      {
-        name: "Swarm",
-        when: "2026",
-        src: "/images/logos/swarm.webp",
-        bg: "#0b0b18",
-        href: "/work/swarm",
-      },
-      {
-        name: "Bytespace",
-        when: "2026",
-        src: "/images/logos/bytespace.webp",
-        bg: "#f1ead9",
-        href: "/work/bytespace",
-      },
-    ],
-    logosAt: { x: 60, y: 300 },
-    points: [
-      "Cut manual processing by 75% at NextPay (YC W21)",
-      "A compliance graph over 2,711 requirements at Swarm",
-      "8 product improvements in under a month at Bytespace",
-    ],
-    pointsAt: { x: 60, y: 560, w: 580 },
-    photos: [
-      p("ballroom", 700, 70, 270, {
-        rot: 1.5,
-        name: "dressed-up.jpg",
-        cur: "dressed up",
-      }),
-      p("street", 1010, 70, 200, { rot: -2.5, name: "after-work.jpg" }),
-      p("dinner4", 1010, 290, 200, { rot: 2, name: "the-usual.jpg" }),
-    ],
+    ink: "#fff",
+    say: "switch my pass",
+    logos,
   },
   {
     id: "weekends",
-    x: 4300,
+    x: 4680,
     y: 1350,
     w: 1300,
-    h: 990,
-    rot: 1.2,
+    h: 800,
+    phoneH: 951,
+    chapter: "Weekends",
     label: "Weekends",
     color: "#ff4f8b",
-    ink: "#ffffff",
-    chapter: "Weekends",
-    say: "click the winner",
-    mono: "2026 · Hackathons",
-    title: "Weekends became hackathons.",
-    line: "Ideas on Friday, demos by Sunday.",
-    link: { label: "Open Weekends", href: "/?folder=weekends" },
-    words: { x: 60, y: 60, w: 580 },
-    counters: [
-      { to: 100000, pre: "₱", label: "grant, eGovPH win" },
-      { to: 200, post: "+", label: "teams in Naga, Top 5" },
-      { to: 250, post: "+", label: "builders, 3rd place" },
-    ],
-    countersAt: { x: 60, y: 300 },
-    photos: [
-      p("egov", 680, 60, 580, {
-        name: "egovph-2026.jpg",
-        pin: "we actually won this one",
-        confetti: true,
-        cur: "click it",
-      }),
-      p("naga", 690, 520, 240, {
-        rot: -2,
-        name: "naga.jpg",
-        cur: "Naga, with Mayor Leni",
-      }),
-      p("yard", 970, 520, 230, {
-        rot: 2,
-        name: "yardshtick.jpg",
-        cur: "OpenAI Build Week",
-      }),
-      p("hakot", 60, 576, 230, {
-        rot: -1.5,
-        name: "hakot.jpg",
-        pin: "my first overnight hackathon",
-      }),
-      p("crystal", 330, 620, 320, { rot: 1.5, name: "crystal.jpg" }),
-    ],
+    ink: "#fff",
+    say: "we actually won this one",
+    counters: true,
   },
   {
     id: "off",
-    x: 2700,
-    y: 1480,
-    w: 1380,
-    h: 1170,
-    rot: -1,
-    label: "Off the clock",
+    x: 3070,
+    y: 1590,
+    w: 1320,
+    h: 840,
+    phoneH: 1180,
+    chapter: "Life lately",
+    label: "Life lately",
     color: "#9ee0b5",
-    ink: "#10301e",
-    chapter: "Off the clock",
-    say: "the fun part",
-    mono: "Off the clock",
-    title: "Mostly friends and food.",
-    line: "And a trip to Tokyo.",
-    words: { x: 60, y: 60, w: 520 },
-    toys: [
-      {
-        kind: "pile",
-        col: true,
-        x: 60,
-        y: 250,
-        w: 460,
-        name: "pile.tsx",
-        when: "Any time",
-      },
-    ],
-    photos: [
-      p("castle", 620, 60, 210, {
-        rot: -2,
-        name: "tokyo.jpg",
-        cur: "Tokyo, at night",
-      }),
-      p("cooking", 860, 60, 210, {
-        rot: 2,
-        name: "eggs.jpg",
-        pin: "breakfast",
-      }),
-      p("bench", 1100, 60, 210, {
-        rot: -1,
-        name: "bench.jpg",
-        cur: "a bench in Tokyo",
-      }),
-      p("concert", 620, 410, 210, { rot: -2, name: "concert.jpg" }),
-      p("bar", 860, 410, 210, { rot: 2, name: "friday.jpg" }),
-      p("chinatown", 1100, 410, 210, {
-        rot: -1.5,
-        name: "chinatown.jpg",
-        cur: "Chinatown",
-      }),
-      p("lunch", 620, 780, 210, {
-        rot: 2,
-        name: "lunch.jpg",
-        pin: "lunch, from above",
-      }),
-      p("mountain", 860, 760, 210, { rot: 1.5, name: "up-north.jpg" }),
-      p("formal", 1100, 760, 210, { rot: -1, name: "formal.jpg" }),
-      p("balcony", 60, 445, 300, {
-        rot: 1.5,
-        name: "balcony.jpg",
-        cur: "the barkada",
-      }),
-      p("mall", 390, 445, 190, { rot: 1, name: "holidays.jpg" }),
-      p("karts", 60, 715, 280, { rot: -1, name: "karts.jpg", cur: "go-karts" }),
-      p("sponsors", 380, 875, 200, { rot: -2, name: "booth.jpg" }),
-    ],
+    ink: "#143524",
+    say: "take a photo",
   },
   {
     id: "beliefs",
-    x: 1300,
-    y: 1450,
-    w: 1250,
-    h: 640,
-    rot: 0.8,
-    label: "Beliefs",
+    x: 1530,
+    y: 1330,
+    w: 1300,
+    h: 800,
+    phoneH: 970,
+    chapter: "My note",
+    label: "A note to myself",
     color: "#9747ff",
-    ink: "#ffffff",
-    chapter: "Beliefs",
-    say: "what i keep coming back to",
-    mono: "Beliefs",
-    title: "Two things I keep coming back to.",
-    line: "",
-    words: { x: 60, y: 60, w: 700 },
-    beliefs: [
-      {
-        title: "Code for others.",
-        line: "Ateneo talks a lot about being a person for others. That clicked for me through software. The QPI Calculator was a small tool, but the thank-yous during finals week stuck with me.",
-      },
-      {
-        title: "We can just do things.",
-        line: "If something should exist, I’d rather make a rough first version than keep talking about it. Starting usually teaches me what the next version should be.",
-      },
-    ],
-    beliefsAt: { x: 60, y: 210 },
-    photos: [
-      p("talk", 830, 70, 360, {
-        rot: 2,
-        name: "talk.jpg",
-        pin: "i gave a whole talk about this one",
-        cur: "Ateneo Computer Club, Oct 2025",
-      }),
-    ],
+    ink: "#fff",
+    say: "my first talk",
   },
   {
     id: "end",
     x: 0,
-    y: 1500,
-    w: 1150,
-    h: 720,
-    bare: true,
-    anchor: { x: 800, y: 540 }, // the path lands on the bio card, clear of the links
+    y: 1610,
+    w: 1300,
+    h: 780,
+    phoneH: 763,
     chapter: "Say hi",
-    say: "that’s it for now!",
+    label: "Say hi",
+    color: "#5470ff",
+    ink: "#fff",
+    say: "send me a link!",
   },
 ];
 
@@ -418,35 +199,35 @@ export const TOUR = SECTIONS.map((s) => s.id);
 
 // the short bio, for event organizers and anyone introducing Alexi (copied from the end card)
 export const BIO =
-  "Alexi Cañamo is a 19-year-old product and AI engineer in Manila, studying Computer Science at Ateneo de Manila University as a DOST Merit Scholar. He builds AI products at Ode with Anthropic and is part of StellarPH’s PH100 2026, the annual list of the brightest minds under 30 in the Philippines. Previously, he worked at NextPay (YC W21), Swarm and Bytespace. His projects include Snowsy, Hati, Bluefolio and the open-source developer tools walkthrough and Pilot.";
+  "Alexi Cañamo is a product and AI engineer based in Manila. He studies computer science at Ateneo de Manila University as a DOST Merit Scholar and works at Ode with Anthropic as an AI engineering intern. He previously worked at NextPay, Swarm and Bytespace. His projects include the Ateneo QPI Calculator, Hati and Snowsy.";
 
-export const WORLD = { w: 5700, h: 2750 };
+export const WORLD = { w: 6100, h: 2510 };
 
-// the path through the chapters, through each section's center (or its `anchor`), as smooth
-// curves. On a
-// phone the chapters are one column, so it just links each one's bottom to the next's top.
-export function pathSegments(stacked = false) {
+// Each chapter connects to the next with one stroke.
+export function pathSegments(stacked = false, sections = SECTIONS) {
   if (stacked)
-    return SECTIONS.slice(0, -1).map((s, i) => {
+    return sections.slice(0, -1).map((s, i) => {
       const x = s.x + s.w / 2;
-      return `M${x} ${s.y + s.h} L${x} ${SECTIONS[i + 1].y}`;
+      return `M${x} ${s.y + s.h} L${x} ${sections[i + 1].y}`;
     });
-  const pts = SECTIONS.map((s) =>
-    s.anchor
-      ? { x: s.x + s.anchor.x, y: s.y + s.anchor.y }
-      : { x: s.x + s.w / 2, y: s.y + s.h / 2 },
-  );
-  const segs = [];
-  for (let i = 0; i < pts.length - 1; i++) {
-    const p0 = pts[i - 1] || pts[i];
-    const p1 = pts[i];
-    const p2 = pts[i + 1];
-    const p3 = pts[i + 2] || p2;
-    const c1 = { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 };
-    const c2 = { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 };
-    segs.push(
-      `M${p1.x} ${p1.y} C${c1.x} ${c1.y} ${c2.x} ${c2.y} ${p2.x} ${p2.y}`,
-    );
-  }
-  return segs;
+  // Leave the art and text clear. Route the paths edge to edge across the gaps.
+  return sections.slice(1).map((b, i) => {
+    const a = sections[i];
+    const dx = b.x - a.x,
+      dy = b.y - a.y;
+    if (Math.abs(dx) > Math.abs(dy)) {
+      const x1 = a.x + (dx > 0 ? a.w : 0);
+      const x2 = b.x + (dx > 0 ? 0 : b.w);
+      const y1 = a.y + a.h * 0.5,
+        y2 = b.y + b.h * 0.5,
+        bend = (x1 + x2) / 2;
+      return `M${x1} ${y1} C${bend} ${y1},${bend} ${y2},${x2} ${y2}`;
+    }
+    const x1 = a.x + a.w / 2,
+      x2 = b.x + b.w / 2;
+    const y1 = a.y + a.h,
+      y2 = b.y,
+      bend = (y1 + y2) / 2;
+    return `M${x1} ${y1} C${x1} ${bend},${x2} ${bend},${x2} ${y2}`;
+  });
 }

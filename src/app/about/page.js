@@ -4,7 +4,7 @@ import { createMetadata } from "@/lib/seo";
 export const metadata = createMetadata({
   title: "About",
   description:
-    "About Alexi Canamo, a 19-year-old product and AI engineer in Manila: every version so far, from three radio buttons to building AI products.",
+    "I’m Alexi Cañamo, a computer science student in Manila and an AI engineering intern at Ode with Anthropic. Explore my story on an interactive canvas.",
   path: "/about",
   image: "/og?page=about",
 });

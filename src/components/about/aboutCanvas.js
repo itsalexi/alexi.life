@@ -4,7 +4,13 @@ import {
   PRELOADER_READY_EVENT,
 } from "../../hooks/usePreloaderReady";
 import { softEnter } from "../../lib/canvas-nav";
-import { pathSegments, SECTIONS, TOUR, WORLD } from "./content";
+import {
+  WORLD as bounds,
+  pathSegments,
+  SECTIONS as sections,
+  TOUR,
+} from "./content";
+import { mountReactions } from "./reactions";
 
 // The about page is a Figma file you can walk around in. Drag to pan (with momentum), pinch or
 // ⌘/ctrl-scroll to zoom. Chapters start empty; Alexi's cursor builds them the way you'd build a
@@ -20,7 +26,7 @@ const AUTO = 5200; // ms to linger on a finished chapter before moving on
 const HAND_DRAWN = 3; // frames Alexi draws by hand per chapter; the rest get pasted
 const clampZ = (z) => Math.min(ZMAX, Math.max(ZMIN, z));
 const COMMENTS_KEY = "alx-about-comments";
-const BUILT_KEY = "alx-about-built"; // what's been built this visit
+const BUILT_KEY = "alx-about-scenes-built"; // what's been built this visit
 
 const HELLOS = ["hii", "hey!", "oh hi", "hi :)", "busy, one sec"];
 const CONFETTI = ["#5470ff", "#ffd34d", "#ff4f8b", "#9ee0b5", "#0d99ff"];
@@ -39,6 +45,7 @@ export function mountAbout(root) {
   const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
   const ac = new AbortController();
   const { signal } = ac;
+  mountReactions(root, signal);
   const timers = new Set();
   let alive = true;
   const later = (fn, ms) => {
@@ -67,6 +74,7 @@ export function mountAbout(root) {
   const you = $(".ac-you");
   const hintEl = $(".ac-hint");
   const alexi = $(".ac-alexi");
+  const nameTag = alexi.querySelector(".nm");
   const chat = alexi.querySelector(".chat");
   const toolBadge = alexi.querySelector(".tool");
   const chapName = $(".ac-chap b");
@@ -79,6 +87,9 @@ export function mountAbout(root) {
   for (const el of root.querySelectorAll("[data-b]")) delete el._layer;
   const props = $(".ac-props");
   const cmts = $(".ac-cmts");
+  // Each mount has its own geometry. Phone reflow must never change the next visit.
+  const SECTIONS = sections.map((s) => ({ ...s }));
+  const WORLD = { ...bounds };
   const SEC = Object.fromEntries(SECTIONS.map((s) => [s.id, s]));
   const CH = TOUR.map((id) => SEC[id]);
   const secEl = (id) => root.querySelector(`[data-sec="${id}"]`);
@@ -138,14 +149,17 @@ export function mountAbout(root) {
     svg.setAttribute("width", WORLD.w);
     svg.setAttribute("height", WORLD.h);
     svg.setAttribute("viewBox", `0 0 ${WORLD.w} ${WORLD.h}`);
-    const segs = pathSegments(isPhone);
+    const segs = pathSegments(isPhone, SECTIONS);
     for (const cls of [".base", ".seg"])
       svg.querySelectorAll(cls).forEach((path, k) => {
         path.setAttribute("d", segs[k]);
       });
     return true;
   }
-  layoutFor(vp.clientWidth < 700);
+  const compact = () =>
+    vp.clientWidth < 700 ||
+    (vp.clientWidth < 1000 && vp.clientHeight > vp.clientWidth);
+  layoutFor(compact());
 
   // ---------------- the camera ----------------
   const cam = { x: 0, y: 0, z: 1 };
@@ -169,16 +183,35 @@ export function mountAbout(root) {
   }
 
   // Alexi's chat bubble hangs off his cursor's right, sliding back in when it'd run off screen
+  let nameShift = 0;
   let chatW = 0;
   let chatShift = 0;
+  let chatRise = 0;
+  let chatBottom = 0;
   function fitChat() {
     const from = cam.x + ax.x * cam.z + 14;
+    // Keep the collaborator's tag attached to the pointer at the screen edge.
+    const tagWidth = alexi.classList.contains("has-tool") ? 101 : 46;
+    const offset = Math.round(
+      Math.max(-tagWidth - 24, Math.min(0, innerWidth - 9 - tagWidth - from)),
+    );
+    if (offset !== nameShift) {
+      nameShift = offset;
+      nameTag.style.transform = offset ? `translateX(${offset}px)` : "";
+    }
+    if (!chatW) return;
     const shift = Math.round(
       Math.max(10 - from, Math.min(0, innerWidth - 10 - chatW - from)),
     );
-    if (shift === chatShift) return;
+    // Keep a comment clear of the dock, even on a short phone.
+    const rise =
+      cam.y + ax.y * cam.z + chatBottom > innerHeight - BOTTOM
+        ? -chatBottom - 8
+        : 0;
+    if (shift === chatShift && rise === chatRise) return;
     chatShift = shift;
-    chat.style.transform = shift ? `translateX(${shift}px)` : "";
+    chatRise = rise;
+    chat.style.transform = `translate(${shift}px, ${rise}px)`;
   }
   // --z (the zoom, for things that keep a constant on-screen size) is read by a lot of the
   // canvas, so rewriting it while the camera moves restyles and repaints all of it every
@@ -235,7 +268,7 @@ export function mountAbout(root) {
   function apply() {
     world.style.transform = `translate3d(${cam.x}px, ${cam.y}px, 0) scale(${cam.z})`;
     alexi.style.scale = String(1 / cam.z);
-    if (chatW) fitChat();
+    fitChat();
     writeZ(!camMoving);
     if (camMoving) {
       cancel(zSettleT);
@@ -251,6 +284,28 @@ export function mountAbout(root) {
       zoomEl.textContent = zt;
     }
     const { W, H } = size();
+    // Quiet the neighbouring frames when centered. They return with the first drag.
+    const start = chapterView(SEC.hello);
+    const atMap =
+      Math.abs(cam.z - start.z) < 0.04 &&
+      Math.abs(cam.x - start.x) < 42 &&
+      Math.abs(cam.y - start.y) < 48;
+    root.classList.toggle("at-map", atMap);
+    if (phoneMode && tour > 0 && !atMap) {
+      const s = CH[tour];
+      const cy = (H / 2 - cam.y) / cam.z;
+      world.toggleAttribute(
+        "data-reading",
+        Math.abs(cam.z - readZ()) < 0.03 && cy >= s.y && cy <= s.y + s.h,
+      );
+    } else if (!phoneMode && tour > 0 && !atMap) {
+      const target = chapterView(CH[tour]);
+      const focused =
+        Math.abs(cam.z - target.z) < 0.03 &&
+        Math.abs(cam.x - target.x) < 55 &&
+        Math.abs(cam.y - target.y) < 55;
+      world.toggleAttribute("data-reading", focused);
+    } else world.removeAttribute("data-reading");
     const ms = 150 / WORLD.w;
     Object.assign(miniVp.style, {
       left: `${(-cam.x / cam.z) * ms}px`,
@@ -266,7 +321,7 @@ export function mountAbout(root) {
   const room = () => {
     const { W, H } = size();
     const wide = W >= 1100;
-    const left = wide ? 252 : 0;
+    const left = wide && root.classList.contains("layers-open") ? 252 : 0;
     const right = wide && props.dataset.open === "true" ? 252 : 0;
     return { W, H, left, right };
   };
@@ -287,8 +342,11 @@ export function mountAbout(root) {
   // where you're going (the way Figma's zoom-to-selection feels)
   let flight = null;
   let lastFlight = 0;
+  let resolveFlight = null;
   let inertia = 0;
   function stopAll() {
+    resolveFlight?.();
+    resolveFlight = null;
     flight?.stop();
     flight = null;
     cancelAnimationFrame(inertia);
@@ -297,6 +355,7 @@ export function mountAbout(root) {
   function fly(to, duration, ease) {
     stopAll();
     if (reduce) {
+      lastFlight = 0;
       Object.assign(cam, to);
       apply();
       return Promise.resolve();
@@ -326,7 +385,16 @@ export function mountAbout(root) {
       },
     });
     flight = f;
-    return f.finished;
+    return new Promise((resolve) => {
+      resolveFlight = resolve;
+      f.finished.then(() => {
+        if (flight === f) {
+          flight = null;
+          resolveFlight = null;
+        }
+        resolve();
+      });
+    });
   }
   function zoomAt(sx, sy, factor) {
     camMoving = true;
@@ -373,15 +441,29 @@ export function mountAbout(root) {
   };
   // On a phone the canvas reads like a page: one zoom (the column's width), and the camera
   // only ever glides up and down. readView(y) puts world-y at the top of the reading area.
-  const readZ = () => clampZ((size().W - 28) / PHONE_W);
+  const readZ = () => clampZ(Math.min(1.35, (size().W - 28) / PHONE_W));
   const readView = (y) => {
     const z = readZ();
     return clampCam({ z, x: 0, y: TOP + 8 - y * z });
   };
   // a chapter on screen: the whole thing on a desktop; on a phone its width, from the top
   const chapterView = (s) => {
+    if (s.id === "hello") {
+      if (!phoneMode)
+        return frameFor(
+          { x: s.x - 30, y: s.y + 36, w: s.w + 60, h: s.h - 72 },
+          24,
+        );
+      const { H } = size();
+      const z = Math.min(readZ(), Math.max(0.6, (H - 166) / s.h));
+      return clampCam({
+        z,
+        x: 0,
+        y: Math.max(77, (H - s.h * z) / 2 - 15) - s.y * z,
+      });
+    }
     if (!phoneMode) return frameFor(s, 48);
-    return readView(s.y - 64);
+    return readView(s.y - 7);
   };
   // "Fit": everything on a desktop; on a phone, the chapter you're in (everything is a blur)
   const fitAll = () =>
@@ -449,8 +531,15 @@ export function mountAbout(root) {
       placeComment(e);
       return;
     }
+    // A touch can start on a preview. Keep a short tap native until it turns into a drag.
+    const preview =
+      e.pointerType === "touch" &&
+      e.target.closest(
+        ".ac-map button, .ch-turn, .ch-ticket, .ch-signal, .sou-peel",
+      );
     // dragging anywhere looks around, photos included; a photo you've selected moves instead
     if (
+      !preview &&
       !handMode() &&
       e.target.closest(
         "button, a, input, label, [data-nopan], [data-drag].is-sel, .ac-cmt",
@@ -461,11 +550,12 @@ export function mountAbout(root) {
       x: e.clientX,
       y: e.clientY,
       fr: handMode() ? null : e.target.closest("[data-drag]"),
+      preview,
     };
     if (!handMode() && !e.target.closest("[data-b]")) select(null);
     stopAll();
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    vp.setPointerCapture?.(e.pointerId);
+    if (!preview) vp.setPointerCapture?.(e.pointerId);
     if (pointers.size === 2) {
       panning = false;
       pinch = pinchOf();
@@ -481,6 +571,15 @@ export function mountAbout(root) {
     moveYou(e);
     noticeAlexi(e);
     if (!pointers.has(e.pointerId)) return;
+    if (tap?.preview) {
+      if (
+        pointers.size === 1 &&
+        Math.hypot(tap.x - e.clientX, tap.y - e.clientY) < 7
+      )
+        return;
+      tap.preview = null;
+      vp.setPointerCapture?.(e.pointerId);
+    }
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size >= 2 && pinch) {
       const now = pinchOf();
@@ -522,12 +621,6 @@ export function mountAbout(root) {
       if (tap?.fr && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 5) {
         const fr = tap.fr;
         select(fr);
-        if (fr.hasAttribute("data-confetti")) {
-          burst(e.clientX, e.clientY);
-          fr.classList.remove("popped");
-          void fr.offsetWidth;
-          fr.classList.add("popped");
-        }
       }
       tap = null;
       root.classList.remove("grabbing");
@@ -602,13 +695,19 @@ export function mountAbout(root) {
   selBox.innerHTML =
     '<b></b><b></b><b></b><b></b><span class="ac-sel-name"></span><span class="ac-sel-dim"></span>';
   const pOut = (k) => props.querySelector(`[data-p="${k}"]`);
+  const rotationKey = () => (phoneMode ? "--mr" : "--r");
   const rotOf = (el) =>
-    Number.parseFloat(el.style.getPropertyValue("--r")) || 0;
+    Number.parseFloat(el.style.getPropertyValue(rotationKey())) || 0;
   function placeSel() {
     if (!sel) return;
     const sec = sel.closest("[data-sec]");
     if (selBox.parentNode !== sec) sec.appendChild(selBox);
     const r = localRect(sel, sec);
+    if (phoneMode && sel.matches("[data-drag]")) {
+      const { l, t } = photoPos(sel);
+      r.x += l;
+      r.y += t;
+    }
     Object.assign(selBox.style, {
       left: `${r.x}px`,
       top: `${r.y}px`,
@@ -696,15 +795,16 @@ export function mountAbout(root) {
     () => {
       if (!sel?.matches(".ac-ph")) return;
       const el = sel;
+      const prop = rotationKey();
       const from = rotOf(el);
       const to = Math.max(-45, Math.min(45, Number(pOut("r").value) || 0));
       act({
         redo: () => {
-          el.style.setProperty("--r", `${to}deg`);
+          el.style.setProperty(prop, `${to}deg`);
           placeSel();
         },
         undo: () => {
-          el.style.setProperty("--r", `${from}deg`);
+          el.style.setProperty(prop, `${from}deg`);
           placeSel();
         },
       });
@@ -716,7 +816,15 @@ export function mountAbout(root) {
   const typing = (t) =>
     t?.closest?.("input, textarea, select, [contenteditable]");
   on(window, "keydown", (e) => {
-    if (e.key === "Tab") kb = true;
+    if (root.querySelector(".sou-book[open]")) return;
+    if (e.key === "Tab") {
+      kb = true;
+      userTouched();
+    }
+    if (e.key === "Home" && !e.target.matches("input,textarea")) {
+      e.preventDefault();
+      return visit("hello");
+    }
     if (typing(e.target)) return;
     const mod = e.metaKey || e.ctrlKey;
     if (mod && e.key.toLowerCase() === "z") {
@@ -746,16 +854,18 @@ export function mountAbout(root) {
       const dx =
         e.key === "ArrowLeft" ? -step : e.key === "ArrowRight" ? step : 0;
       const dy = e.key === "ArrowUp" ? -step : e.key === "ArrowDown" ? step : 0;
-      sel.style.left = `${Number.parseFloat(sel.style.left) + dx}px`;
-      sel.style.top = `${Number.parseFloat(sel.style.top) + dy}px`;
-      return placeSel();
+      const pos = photoPos(sel);
+      return movePhoto(sel, pos.l + dx, pos.t + dy);
     }
-    if (e.key === "ArrowRight" && tour >= 0) return goChapter(tour + 1, false);
-    if (e.key === "ArrowLeft" && tour >= 0) return goChapter(tour - 1, false);
+    if (e.key === "ArrowRight")
+      return goChapter(tour < 0 ? 1 : tour + 1, false);
+    if (e.key === "ArrowLeft" && tour >= 0)
+      return tour <= 1 ? visit("hello") : goChapter(tour - 1, false);
     if (e.key === "Escape") {
+      if (hist.dataset.open === "true") return toggleHist(false);
       if (sel) return select(null);
       if (tool !== "move") return setTool("move");
-      return tour >= 0 ? stopTour() : fitAll();
+      return tour >= 0 ? visit("hello") : fitAll();
     }
     if (e.key === "+" || e.key === "=") return zoomBy(1.4);
     if (e.key === "-" || e.key === "_") return zoomBy(1 / 1.4);
@@ -770,26 +880,42 @@ export function mountAbout(root) {
   // tabbing into something off screen brings the camera to it
   on(world, "focusin", (e) => {
     if (!kb) return;
+    vp.scrollTop = 0;
+    vp.scrollLeft = 0;
     const r = e.target.getBoundingClientRect();
     const { W, H } = size();
     if (r.top > TOP && r.bottom < H - BOTTOM && r.left > 0 && r.right < W)
       return;
     const sec = e.target.closest("[data-sec]");
-    if (sec) goSection(sec.dataset.sec);
+    if (!sec) return;
+    if (phoneMode && sec.dataset.state === "built") focusOn(e.target);
+    else goSection(sec.dataset.sec);
   });
 
   // ---------------- frames: click to select, drag to move, double-click to zoom ----------------
+  // On the stacked layout CSS owns each photo's position. Store drag offsets
+  // separately so rotating the device never carries those into desktop geometry.
+  function photoPos(el, mobile = phoneMode) {
+    return mobile
+      ? {
+          l: Number.parseFloat(el.style.getPropertyValue("--mobile-x")) || 0,
+          t: Number.parseFloat(el.style.getPropertyValue("--mobile-y")) || 0,
+        }
+      : {
+          l: Number.parseFloat(el.style.getPropertyValue("--cx")),
+          t: Number.parseFloat(el.style.getPropertyValue("--cy")),
+        };
+  }
+  function movePhoto(el, l, t, mobile = phoneMode) {
+    el.style.setProperty(mobile ? "--mobile-x" : "--cx", `${Math.round(l)}px`);
+    el.style.setProperty(mobile ? "--mobile-y" : "--cy", `${Math.round(t)}px`);
+    placeSel();
+  }
   let drag = null;
   let zTop = 10;
   on(world, "pointerdown", (e) => {
     if (handMode() || tool === "comment") return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
-    // a toy's name tag selects the toy; everything else inside a toy is the toy's
-    const tag = e.target.closest(".ac-toy > .ac-fn");
-    if (tag) {
-      select(tag.parentElement);
-      return;
-    }
     const fr = e.target.closest("[data-drag]");
     if (!fr?.classList.contains("is-sel")) return;
     stopAll();
@@ -798,8 +924,8 @@ export function mountAbout(root) {
       id: e.pointerId,
       sx: e.clientX,
       sy: e.clientY,
-      l: Number.parseFloat(fr.style.left),
-      t: Number.parseFloat(fr.style.top),
+      ...photoPos(fr),
+      mobile: phoneMode,
       moved: false,
     };
     fr.setPointerCapture?.(e.pointerId);
@@ -815,28 +941,18 @@ export function mountAbout(root) {
       drag.fr.style.zIndex = ++zTop;
       select(drag.fr);
     }
-    drag.fr.style.left = `${Math.round(drag.l + dx)}px`;
-    drag.fr.style.top = `${Math.round(drag.t + dy)}px`;
-    placeSel();
+    movePhoto(drag.fr, drag.l + dx, drag.t + dy, drag.mobile);
   });
   const endDrag = (e) => {
     if (!drag || e.pointerId !== drag.id) return;
-    const { fr, moved, l, t } = drag;
+    const { fr, moved, l, t, mobile } = drag;
     drag = null;
     fr.classList.remove("dragging");
     if (moved) {
-      const to = { l: fr.style.left, t: fr.style.top };
+      const to = photoPos(fr, mobile);
       undos.push({
-        redo: () => {
-          fr.style.left = to.l;
-          fr.style.top = to.t;
-          placeSel();
-        },
-        undo: () => {
-          fr.style.left = `${l}px`;
-          fr.style.top = `${t}px`;
-          placeSel();
-        },
+        redo: () => movePhoto(fr, to.l, to.t, mobile),
+        undo: () => movePhoto(fr, l, t, mobile),
       });
       redos.length = 0;
       fr.classList.remove("dropped");
@@ -844,12 +960,6 @@ export function mountAbout(root) {
       fr.classList.add("dropped");
     } else {
       select(fr);
-      if (fr.hasAttribute("data-confetti")) {
-        burst(e.clientX, e.clientY);
-        fr.classList.remove("popped");
-        void fr.offsetWidth;
-        fr.classList.add("popped");
-      }
     }
   };
   on(world, "pointerup", endDrag);
@@ -1016,12 +1126,13 @@ export function mountAbout(root) {
   let bendSide = 1;
   const placeA = () => {
     alexi.style.translate = `${ax.x}px ${ax.y}px`;
-    if (chatW) fitChat();
+    fitChat();
   };
   placeA();
   const setAlexiTool = (t) => {
     toolBadge.textContent = t ? TOOL[t] : "";
     alexi.classList.toggle("has-tool", !!t);
+    fitChat();
   };
   const press = () => {
     alexi.classList.remove("press");
@@ -1111,6 +1222,7 @@ export function mountAbout(root) {
     if (!line) return;
     chat.textContent = line;
     chatW = chat.offsetWidth;
+    chatBottom = chat.offsetTop + chat.offsetHeight;
     fitChat();
     chat.classList.add("on");
     cancel(sayT);
@@ -1118,6 +1230,9 @@ export function mountAbout(root) {
   }
   const spotOf = (el) => {
     const r = rectOf(el);
+    // Leave the contact links readable while the closing message is up.
+    if (el.matches(".ch-send"))
+      return { x: r.x + r.w * 0.44, y: r.y - 86 / cam.z };
     return {
       x: r.x + Math.min(r.w * 0.62, 260),
       y: r.y + Math.min(r.h * 0.55, 200),
@@ -1133,9 +1248,16 @@ export function mountAbout(root) {
   let wanderT = null;
   let noticedAt = 0;
   let busy = 0; // building, so the cursor's taken
-  function wander() {
+  async function wander() {
     wanderT = later(wander, 4600 + Math.random() * 2600);
-    if (busy || tour >= 0 || document.hidden) return;
+    if (
+      busy ||
+      tour >= 0 ||
+      document.hidden ||
+      mv ||
+      root.querySelector(".sou-book[open]")
+    )
+      return;
     if (performance.now() - noticedAt < 3000) return;
     const { W, H } = size();
     const els = [...world.querySelectorAll("[data-cur]")].filter((el) => {
@@ -1151,7 +1273,17 @@ export function mountAbout(root) {
     });
     if (!els.length) return;
     const el = els[Math.floor(Math.random() * els.length)];
-    goTo(el, Math.random() < 0.6 ? el.dataset.cur : null);
+    if (el.matches(".ac-self")) {
+      const r = rectOf(el);
+      await travel(r.x + r.w * 0.84, r.y + r.h * 0.38);
+      if (!busy && tour < 0 && !document.hidden) {
+        say(el.dataset.cur, 1800);
+        later(() => {
+          if (!busy && tour < 0 && root.classList.contains("at-map"))
+            goTo($(".ac-rest"));
+        }, 2000);
+      }
+    } else goTo(el, Math.random() < 0.6 ? el.dataset.cur : null);
   }
   function noticeAlexi(e) {
     if (!fine || busy || tour >= 0) return;
@@ -1168,9 +1300,14 @@ export function mountAbout(root) {
   // ---------------- counters tick up the first time you see them ----------------
   const counted = new Set();
   const built = new Set();
-  watchers.push(() => {
+  function updateCounters(revealed) {
     for (const s of SECTIONS) {
-      if (!s.counters || counted.has(s.id) || !built.has(s.id)) continue;
+      if (
+        !s.counters ||
+        counted.has(s.id) ||
+        (!built.has(s.id) && revealed !== s.id)
+      )
+        continue;
       const { W, H } = size();
       const x0 = cam.x + s.x * cam.z;
       const y0 = cam.y + s.y * cam.z;
@@ -1200,7 +1337,8 @@ export function mountAbout(root) {
         });
       }
     }
-  });
+  }
+  watchers.push(updateCounters);
 
   // ---------------- layers: a live list that fills in as things get built ----------------
   const ICON = { image: "▣", component: "◆", text: "T", group: "▤" };
@@ -1208,14 +1346,14 @@ export function mountAbout(root) {
   for (const s of SECTIONS) {
     const li = document.createElement("li");
     li.className = "ac-lay-sec empty";
-    li.innerHTML = `<button type="button"><i>#</i><span></span><small>empty</small></button><ul></ul>`;
+    li.innerHTML = `<button type="button"><i>#</i><span></span><small>+</small></button><ul></ul>`;
     li.querySelector("span").textContent = s.chapter;
     li.querySelector("i").style.color = s.color || "var(--gray)";
     li.querySelector("button").addEventListener(
       "click",
       () => {
         userTouched();
-        goSection(s.id);
+        visit(s.id);
       },
       { signal },
     );
@@ -1293,11 +1431,12 @@ export function mountAbout(root) {
     const mine = () => run === cursorRun;
     if (mine()) {
       const tl = toWorld(sd, r.x, r.y);
-      await travel(tl.x, tl.y);
-      if (!alive) return drawBox;
+      await travel(tl.x, tl.y, { T: autoOn ? 0.52 : 0.38 });
+      if (!alive || !mine()) return drawBox;
       press();
       await wait(45);
     }
+    if (!mine()) return drawBox;
     sec.appendChild(drawBox);
     if (mine()) {
       const rad = ((sd.rot || 0) * Math.PI) / 180;
@@ -1308,7 +1447,10 @@ export function mountAbout(root) {
       const br = toWorld(sd, r.x + r.w, r.y + r.h);
       const diag = Math.hypot(r.w, r.h) * cam.z;
       await travel(br.x, br.y, {
-        T: Math.min(0.8, 0.28 + 0.1 * Math.log2(1 + diag / 40)),
+        T: Math.min(
+          autoOn ? 0.71 : 0.51,
+          0.24 + 0.093 * Math.log2(1 + diag / 40),
+        ),
         arc: 0.2,
         onFrame: (x, y) => {
           // the cursor, back in the section's own (unrotated) frame
@@ -1344,7 +1486,10 @@ export function mountAbout(root) {
   function splitChars(el) {
     if (el._chars) return el._chars;
     const chars = [];
-    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const walker = document.createTreeWalker(
+      el.querySelector(".ch-sticky h2") || el,
+      NodeFilter.SHOW_TEXT,
+    );
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
     for (const t of nodes) {
@@ -1382,8 +1527,8 @@ export function mountAbout(root) {
     const caret = document.createElement("i");
     caret.className = "ac-caret";
     el.appendChild(caret);
-    const big = el.matches("h1, .ac-words");
-    const base = big ? 30 : 11;
+    const big = el.matches("h1, .ch-title");
+    const base = el.matches("h1") ? 29 : big ? (autoOn ? 15 : 12) : 6;
     const times = [];
     let t = 0;
     chars.forEach((c, k) => {
@@ -1414,8 +1559,9 @@ export function mountAbout(root) {
           const w = c.parentElement;
           if (!w._fs) w._fs = Number.parseFloat(getComputedStyle(w).fontSize);
           const h = w._fs * 0.98;
-          const x = c.offsetLeft + c.offsetWidth + w._fs * 0.03;
-          const y = c.offsetTop + (c.offsetHeight - h) / 2;
+          const r = localRect(c, el);
+          const x = r.x + r.w + w._fs * 0.03;
+          const y = r.y + (r.h - h) / 2;
           caret.classList.toggle(
             "jump",
             lastY !== null && Math.abs(y - lastY) > 2,
@@ -1429,8 +1575,9 @@ export function mountAbout(root) {
       };
       requestAnimationFrame(step);
     });
+    if (ep !== epoch) return;
     el.classList.remove("typing");
-    later(() => caret.remove(), 520);
+    caret.remove();
   }
 
   // decode a chapter's images before they're revealed, so nothing stutters as they appear
@@ -1454,10 +1601,15 @@ export function mountAbout(root) {
     const r = localRect(el, sec);
     el.classList.add("unrot");
     const box = await drawRect(sec, r, el.dataset.name || "Frame", run);
-    if (!alive) return;
+    if (!alive || run !== cursorRun) {
+      box.remove();
+      return;
+    }
     el.classList.add("shown", "filling");
+    sec.classList.add("inked");
     addLayer(secId, el);
     hideDraw(box);
+    if (el.querySelector("[data-count]")) updateCounters(secId);
     // the image fills in, the print settles into its angle, the comment drops in, all while
     // the hand is already on its way to the next thing
     later(() => el.classList.remove("unrot"), 280);
@@ -1494,23 +1646,26 @@ export function mountAbout(root) {
       // private mode: it'll just build again next time
     }
   };
-  function markBuilt(id) {
+  function markBuilt(id, quiet = false) {
     built.add(id);
     saveBuilt();
     secEl(id).dataset.state = "built";
     drawPaths();
     root.classList.toggle("all-built", built.size === TOUR.length);
     apply();
+    if (quiet) return;
     if (tour >= 0 && CH[tour].id === id) chapterReady();
+    else if (tour < 0 && !busy && touched && root.classList.contains("at-map"))
+      goTo($(".ac-rest"));
     const next = TOUR[TOUR.indexOf(id) + 1];
     if (next) later(() => warm(next), 400);
   }
 
   // On a phone, while the tour plays, the page scrolls along with the hand: it only moves when
   // the next piece isn't on screen yet, and never zooms.
-  const phone = () => size().W < 700;
+  const phone = () => phoneMode;
   const following = (id) =>
-    phone() && tour >= 0 && autoOn && CH[tour]?.id === id;
+    id !== "hello" && phone() && tour >= 0 && autoOn && CH[tour]?.id === id;
   const readH = () => (size().H - TOP - BOTTOM) / readZ();
   const viewTop = () => (TOP + 8 - cam.y) / cam.z;
   const focusOn = (el) => {
@@ -1522,223 +1677,228 @@ export function mountAbout(root) {
       return Promise.resolve();
     // tall things: from their top; the rest sit a bit above the middle
     const y = r.h > vis * 0.7 ? r.y - 24 : r.y + r.h / 2 - vis * 0.42;
-    const to = readView(y);
+    const sec = SEC[el.closest("[data-sec]")?.dataset.sec];
+    // Keep the last photo in view without pushing the demo offscreen.
+    const start = sec ? sec.y - 7 : y;
+    const end = sec ? Math.max(start, sec.y + sec.h - vis + 16) : y;
+    const to = readView(Math.max(start, Math.min(end, y)));
     return fly(to, Math.min(1.8, 0.6 + Math.abs(to.y - cam.y) / 1100));
   };
 
-  // build one chapter. withCursor: Alexi does it by hand (presses the placeholder so it fills
-  // in, types the words, draws a few frames, pastes the rest), every step flowing into the
-  // next; otherwise it cascades in. Never blocks you: pan, click, play meanwhile.
-  async function build(id, withCursor, { wordsIn = false } = {}) {
+  // One hand owns the current reveal. Finish the outgoing artwork on interruption,
+  // without letting a delayed paste or a phone scroll steal the next scene.
+  let activeBuild = null;
+  function releaseHand(next) {
+    if (!activeBuild || activeBuild === next) return;
+    const id = activeBuild;
+    activeBuild = null;
+    cursorRun++;
+    epoch++;
+    busy = 0;
+    setA(ax.x, ax.y);
+    setAlexiTool(null);
+    const sec = secEl(id);
+    for (const el of sec.querySelectorAll(".ac-draw,.ac-caret")) el.remove();
+    for (const item of sec.querySelectorAll("[data-b]")) {
+      item.classList.remove("typing", "unrot", "just-pasted");
+      if (!item.classList.contains("shown")) item.classList.add("filling");
+      for (const c of item._chars || []) c.classList.add("on");
+      finishItem(item, id);
+    }
+    markBuilt(id, true);
+  }
+
+  // Enter from the direction of the hand, never across a whole paragraph.
+  // Keep the layer's own rotate/translate available for dragging and hovering.
+  function drop(el, id, dx, dy) {
+    finishItem(el, id);
+    const length = Math.hypot(dx, dy) || 1;
+    const range = Math.min(1, (phoneMode ? 46 : 145) / length);
+    const x = Math.round(dx * range),
+      y = Math.round(dy * range);
+    const tilt = Math.sign(x) * 5;
+    const move = el.animate(
+      [
+        {
+          opacity: 0,
+          transform: `translate(${x}px,${y}px) rotate(${tilt}deg) scale(.78)`,
+          easing: "cubic-bezier(.2,.66,.12,1)",
+        },
+        {
+          opacity: 1,
+          transform: `translate(${-x * 0.018}px,${-y * 0.018}px) rotate(${-tilt * 0.18}deg) scale(1.025)`,
+          offset: 0.66,
+          easing: "ease-out",
+        },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 560 },
+    );
+    return move.finished.catch(() => {});
+  }
+
+  async function build(id, withCursor, approach = 0) {
     const sec = secEl(id);
     if (built.has(id) || sec.dataset.state === "building") return;
     const items = [...sec.querySelectorAll("[data-b]")];
     const s = SEC[id];
+    const ep = epoch;
+    sec.dataset.state = "building";
     if (!withCursor || reduce) {
-      sec.dataset.state = "building";
-      items.forEach((el, k) => {
-        later(
-          () => {
-            finishItem(el, id);
-            if (!reduce) el.classList.add("filling");
-          },
-          reduce ? 0 : 120 + k * 50,
-        );
-      });
-      await wait(items.length * 50 + 400);
-      markBuilt(id);
+      for (const el of items) {
+        if (!reduce) await wait(45);
+        if (!alive || ep !== epoch) return;
+        finishItem(el, id);
+        if (!reduce) el.classList.add("filling");
+      }
+      if (!reduce) await wait(410);
+      if (ep === epoch) markBuilt(id);
       return;
     }
+    activeBuild = id;
     const run = ++cursorRun;
-    const ep = epoch;
+    const stop = () => !alive || ep !== epoch || run !== cursorRun;
     chat.classList.remove("on");
-    const stop = () => {
-      if (!alive || ep !== epoch) {
-        busy = Math.max(0, busy - 1);
-        return true;
-      }
-      return false;
-    };
-    const mine = () => run === cursorRun;
     busy++;
     alexi.classList.add("on");
-    warm(id);
-    // 1. the placeholder becomes the section: press its +, the color spreads out from there
-    if (!s.bare && sec.dataset.state === "ghost" && mine()) {
-      const p = toWorld(s, s.w / 2, s.h / 2);
-      await travel(p.x, p.y);
+    const lead = items.find((el) =>
+      el.matches(".ch-body,.ac-intro,.ch-receipt"),
+    );
+    const titles = items.filter((el) => el.dataset.kind === "text");
+    const rest = items.filter(
+      (el) => el !== lead && el.dataset.kind !== "text",
+    );
+    demoed.delete(id);
+    const star = DEMO_AT[id]
+      ? sec.querySelector(DEMO_AT[id])?.closest("[data-b]")
+      : null;
+    if (star && rest.includes(star))
+      rest.unshift(...rest.splice(rest.indexOf(star), 1));
+
+    // Move with the same camera flight. The copy only enters once the final
+    // character is committed, and the pen continues directly to the main frame.
+    for (const el of titles) {
+      setAlexiTool("text");
+      const r = localRect(el, sec);
+      const first = el.querySelector("h2") || el;
+      const at = toWorld(
+        s,
+        r.x + (first === el ? 0 : first.offsetLeft) + 4,
+        r.y + Math.min(34, r.h * 0.42),
+      );
+      await travel(at.x, at.y, { T: approach || undefined });
       if (stop()) return;
       press();
-      await wait(70);
-    }
-    sec.dataset.state = "building";
-    await wait(s.bare ? 60 : 300);
-    const text = items.filter((el) => el.dataset.kind === "text");
-    const rest = items.filter((el) => el.dataset.kind !== "text");
-    // on a phone, the piece Alexi shows off is made first, so he can play with it while it's
-    // on screen; then the page scrolls on down through the rest
-    demoed.delete(id);
-    const star =
-      following(id) && DEMO_AT[id]
-        ? sec.querySelector(DEMO_AT[id])?.closest("[data-b]")
-        : null;
-    if (following(id)) {
-      const top = new Map(rest.map((el) => [el, localRect(el, sec).y]));
-      rest.sort((a, b) => top.get(a) - top.get(b));
-      // the star among the hand-drawn ones: whatever sits above it is drawn first
-      const k = star ? rest.indexOf(star) : -1;
-      if (k >= HAND_DRAWN) rest.splice(HAND_DRAWN - 1, 0, ...rest.splice(k, 1));
-    }
-    // 2. the words: click where they start, type, slide the mouse out of the way. Arriving
-    // from home they rise in at once instead, the way home's hero just lifted out.
-    if (wordsIn) {
-      text.forEach((el, k) => {
-        finishItem(el, id);
-        animate(
-          el,
-          { opacity: [0, 1], y: [16, 0], filter: ["blur(6px)", "blur(0px)"] },
-          { duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: k * 0.06 },
-        ).finished.then(() => {
-          el.style.filter = "";
-          el.style.transform = "";
-        });
-      });
-      text.length = 0;
-      await wait(260);
-    }
-    for (const el of text) {
-      if (stop()) return;
-      if (following(id)) await focusOn(el.closest(".ac-col") || el);
-      if (mine()) {
-        setAlexiTool("text");
-        const r = localRect(el, sec);
-        const at = toWorld(s, r.x + 2, r.y + Math.min(r.h * 0.4, 30));
-        await travel(at.x, at.y);
-        if (stop()) return;
-        press();
-        await wait(40);
-      }
       const typing = typeIn(el);
-      if (mine()) {
-        const r = localRect(el, sec);
-        const off = toWorld(s, r.x - 30, r.y + r.h + 30);
-        travel(off.x, off.y, { arc: 0.4 });
-      }
+      const off = toWorld(s, r.x - 19, r.y + r.h + 15);
+      travel(off.x, off.y, { arc: 0.35, T: 0.38 });
       await typing;
+      if (stop()) return;
       addLayer(id, el);
       el.classList.add("pinned");
-      await wait(50);
     }
-    // 3. a few frames, drawn by hand
-    const hand = rest.slice(0, HAND_DRAWN);
-    const paste = rest.slice(HAND_DRAWN);
-    for (const el of hand) {
-      if (stop()) return;
-      if (el.dataset.kind === "group") {
-        finishItem(el, id);
-        el.classList.add("filling");
-        continue;
+    if (lead) {
+      finishItem(lead, id);
+      lead.classList.add("filling");
+    }
+    if (["hello", "ateneo", "work", "beliefs"].includes(id))
+      sec.classList.add("inked");
+    if (id === "hello") {
+      setAlexiTool("paste");
+      const paths = sec.querySelectorAll(".ac-trails path");
+      const anims = [];
+      for (const [i, el] of rest.entries()) {
+        if (stop()) return;
+        paths[i].classList.add("drawn");
+        paths[i + rest.length].classList.add("drawn");
+        const r = localRect(el, sec);
+        const offX = s.w / 2 - r.x - r.w / 2,
+          offY = s.h * 0.43 - r.y - r.h / 2;
+        anims.push(
+          wait(214).then(() => {
+            if (stop()) return;
+            return drop(el, id, offX * 0.28, offY * 0.28);
+          }),
+        );
+        await wait(99);
       }
-      if (mine()) setAlexiTool("frame");
-      if (following(id)) await focusOn(el);
-      await drawFrame(el, sec, id, run);
-      await wait(40 + Math.random() * 60);
-    }
-    if (star && following(id) && mine()) {
-      demoed.add(id);
-      setAlexiTool(null);
-      await DEMO[id](sec, tourRun);
+      await Promise.all(anims);
+    } else {
+      const hand = rest.splice(0, autoOn && !phoneMode ? HAND_DRAWN : 1);
+      for (const el of hand) {
+        if (stop()) return;
+        if (el.dataset.kind === "group") {
+          finishItem(el, id);
+          el.classList.add("filling");
+          await wait(95);
+          continue;
+        }
+        setAlexiTool("frame");
+        if (following(id)) await focusOn(el);
+        if (stop()) return;
+        await drawFrame(el, sec, id, run);
+        if (stop()) return;
+        await wait(135);
+      }
       if (stop()) return;
-    }
-    // 4. the rest, pasted in: they come out of the cursor, nearest first, and glide to their
-    // spots, each with a brief "just pasted" outline; their comments land a beat later
-    if (paste.length) {
-      const scroll = following(id);
-      if (mine()) {
+      if (star && following(id)) {
+        demoed.add(id);
+        setAlexiTool(null);
+        await wait(330);
+        if (stop()) return;
+        await DEMO[id](sec, tourRun);
+        if (stop()) return;
+        await wait(635);
+        if (stop()) return;
+      }
+      if (rest.length) {
         setAlexiTool("paste");
         press();
-        say(`pasting ${paste.length} more`, 1600);
-      }
-      // the cursor, in the section's own (unrotated) frame
-      const rad = ((s.rot || 0) * Math.PI) / 180;
-      const dx = ax.x - (s.x + s.w / 2);
-      const dy = ax.y - (s.y + s.h / 2);
-      const from = {
-        x: dx * Math.cos(rad) + dy * Math.sin(rad) + s.w / 2,
-        y: -dx * Math.sin(rad) + dy * Math.cos(rad) + s.h / 2,
-      };
-      const order = paste
-        .map((el) => {
-          const r = localRect(el, sec);
-          const c = { x: r.x + r.w / 2, y: r.y + r.h / 2 };
-          return { el, ox: from.x - c.x, oy: from.y - c.y };
-        })
-        .sort((a, b) => Math.hypot(a.ox, a.oy) - Math.hypot(b.ox, b.oy));
-      // on a phone they drop in top to bottom, each as the page scrolls down to it
-      let due = null;
-      if (scroll) {
-        for (const o of order) {
-          o.top = rectOf(o.el).y;
-          o.ox = 0;
-          o.oy = 28;
-        }
-        order.sort((a, b) => a.top - b.top);
-        const vis = readH();
-        const y0 = viewTop();
-        const y1 = Math.max(y0, s.y + s.h - vis + 40);
-        // unhurried: about 650px of screen a second at most
-        const D = Math.max(
-          1.1,
-          order.length * 0.2,
-          ((y1 - y0) * readZ()) / 650,
-        );
-        fly(readView(y1), D, [0.45, 0, 0.55, 1]);
-        const t0 = performance.now();
-        due = (o) =>
-          t0 +
-          D *
-            1000 *
-            Math.min(
-              1,
-              Math.max(0, (o.top + 60 - (y0 + vis)) / Math.max(1, y1 - y0)),
+        const scroll = following(id);
+        const list = rest
+          .map((el) => {
+            const r = localRect(el, sec);
+            const x = s.x + r.x + r.w / 2,
+              y = s.y + r.y + r.h / 2;
+            const dx = ax.x - x,
+              dy = ax.y - y;
+            return { el, x, y, dx, dy, order: scroll ? y : Math.hypot(dx, dy) };
+          })
+          .sort((a, b) => a.order - b.order);
+        let glideToEnd = Promise.resolve();
+        if (scroll) {
+          const end = s.y + s.h - readH() + 16,
+            distance = end - viewTop();
+          if (distance > 8)
+            glideToEnd = fly(
+              readView(end),
+              Math.min(1.45, 0.48 + (distance * readZ()) / 680),
+              [0.4, 0, 0.35, 1],
             );
-      }
-      await wait(120);
-      for (const o of order) {
-        const { el, ox, oy } = o;
-        if (due) await wait(Math.max(0, due(o) - performance.now()));
-        if (stop()) return;
-        el.style.opacity = "0";
-        finishItem(el, id);
-        el.classList.remove("pinned");
-        el.classList.add("just-pasted");
-        animate(
-          el,
-          {
-            x: [ox * 0.9, 0],
-            y: [oy * 0.9, 0],
-            scale: [scroll ? 0.94 : 0.3, 1],
-            opacity: [0, 1],
-          },
-          { duration: 0.62, ease: [0.18, 0.8, 0.25, 1] },
-        ).finished.then(() => {
-          el.style.transform = "";
-          el.style.opacity = "";
-        });
-        later(() => el.classList.add("pinned"), 520);
-        later(() => el.classList.remove("just-pasted"), 900);
-        if (scroll && mine()) {
-          const r = rectOf(el);
-          travel(r.x + r.w * 0.7, r.y + r.h * 0.6, { arc: 0.3 });
         }
-        await wait(scroll ? 70 : 110);
-      }
-      await wait(500);
+        const layers = [];
+        for (const { el, x, y, dx, dy } of list) {
+          // Follow actual camera position. A person can stop the scroll at any time.
+          if (scroll)
+            while (
+              !stop() &&
+              following(id) &&
+              camMoving &&
+              y > viewTop() + readH() + 12
+            )
+              await wait(16);
+          if (stop()) return;
+          if (scroll && following(id)) travel(x, y, { arc: 0.26, T: 0.39 });
+          layers.push(drop(el, id, scroll ? 0 : dx, scroll ? 30 : dy));
+          await wait(86);
+        }
+        await Promise.all([...layers, glideToEnd]);
+      } else await wait(435);
     }
-    await wait(160);
+    if (stop()) return;
+    activeBuild = null;
     busy = Math.max(0, busy - 1);
-    if (!alive || ep !== epoch) return;
-    if (mine()) setAlexiTool(null);
+    setAlexiTool(null);
     markBuilt(id);
   }
   function buildAll() {
@@ -1747,10 +1907,17 @@ export function mountAbout(root) {
     });
   }
   function unbuildAll() {
+    releaseHand();
     epoch++;
+    for (const el of world.querySelectorAll(".inked,.drawn"))
+      el.classList.remove("inked", "drawn");
     select(null);
+    // Replay opens the right windows without erasing a visitor's drawing.
+    for (const control of world.querySelectorAll(
+      '.crt-taskbar button:first-child[aria-pressed="false"], .ch-turn[aria-pressed="true"], .ch-employers button:first-child[aria-pressed="false"]',
+    ))
+      control.click();
     for (const id of TOUR) {
-      if (id === "hello") continue;
       built.delete(id);
       const sec = secEl(id);
       sec.dataset.state = "ghost";
@@ -1769,7 +1936,7 @@ export function mountAbout(root) {
       }
       const li = secLayers[id];
       li.classList.add("empty");
-      li.querySelector("small").textContent = "empty";
+      li.querySelector("small").textContent = "+";
     }
     for (const seg of segEls) {
       delete seg.dataset.drawn;
@@ -1789,7 +1956,9 @@ export function mountAbout(root) {
     } catch {
       ids = [];
     }
+    if (!Array.isArray(ids)) return 0;
     for (const id of ids) {
+      if (!TOUR.includes(id)) continue;
       const sec = secEl(id);
       if (!sec || built.has(id)) continue;
       for (const el of sec.querySelectorAll("[data-b]")) {
@@ -1818,6 +1987,7 @@ export function mountAbout(root) {
   }
   function setPaused(p) {
     bar.classList.toggle("paused", p);
+    $(".ac-toggle").setAttribute("aria-label", p ? "Resume" : "Pause");
   }
   function pauseAuto() {
     autoOn = false;
@@ -1832,12 +2002,17 @@ export function mountAbout(root) {
     const tr = tourRun;
     cancel(autoT);
     resetProg();
-    if (!busy && !demoed.has(s.id)) {
+    if (s.id === "hello" && !busy) {
+      await goTo($(".ac-rest"));
+      if (tr === tourRun) scheduleNext(1600);
+      return;
+    }
+    if (autoOn && !reduce && !busy && !demoed.has(s.id)) {
       if (!seen && DEMO[s.id]) await DEMO[s.id](secEl(s.id), tr);
       else {
         const sec = secEl(s.id);
         const lead =
-          sec.querySelector(".ac-toy[data-cur]") ||
+          sec.querySelector(".ch-send") ||
           sec.querySelector("[data-cur]") ||
           sec.querySelector("[data-b]");
         if (lead) await goTo(lead, s.say, 2800);
@@ -1846,8 +2021,24 @@ export function mountAbout(root) {
     if (!alive || tr !== tourRun) return;
     // a beat to take it in (counted from when the show-and-tell ends), then on to the next;
     // the hand rests but doesn't freeze
-    scheduleNext(seen ? 1500 : 1900);
-    if (!busy && !reduce) {
+    scheduleNext(seen ? 2600 : AUTO);
+    if (!autoOn) {
+      const here = secEl(s.id);
+      const toy = here.querySelector(
+        ".ch-computer,.is-qpi,.ch-badges,.ch-slides,.ch-camera",
+      );
+      const target =
+        toy ||
+        (phoneMode && here.querySelector(".ch-stamp")) ||
+        here.querySelector("[data-cur]");
+      if (!busy && target && !reduce) {
+        const r = rectOf(target);
+        const y = s.id === "ateneo" ? 0.96 : 0.82;
+        travel(r.x + r.w * 0.91, r.y + r.h * y);
+      }
+      return;
+    }
+    if (!busy && !reduce && s.id !== "end") {
       const a = Math.random() * Math.PI * 2;
       const d = 26 / cam.z;
       travel(ax.x + Math.cos(a) * d, ax.y + Math.sin(a) * d, {
@@ -1858,16 +2049,17 @@ export function mountAbout(root) {
   }
   // click something like a person would: go there, press, then it happens
   async function clickAt(el, tr, line) {
-    if (!el || tr !== tourRun) return false;
+    if (!el || tr !== tourRun || !autoOn || el.closest("[hidden]"))
+      return false;
     // on a phone the page only moves forward: no scrolling back up to show something off
     if (phone() && autoOn) {
-      const r = rectOf(el.closest(".ac-fr") || el);
-      if (r.y < viewTop() - 40) return false;
-      await focusOn(el.closest(".ac-fr") || el);
+      const r = rectOf(el.closest(".ac-fr,.ch-piece") || el);
+      if (r.y + r.h < viewTop()) return false;
+      await focusOn(el);
     }
     const r = rectOf(el);
     await travel(r.x + r.w / 2, r.y + r.h / 2);
-    if (!alive || tr !== tourRun) return false;
+    if (!alive || tr !== tourRun || !autoOn) return false;
     press();
     if (line) say(line, 2600);
     return true;
@@ -1876,7 +2068,9 @@ export function mountAbout(root) {
     origins: ".vb",
     ateneo: ".qpi-row",
     weekends: "[data-confetti]",
-    off: ".pile-go",
+    work: ".ch-employers",
+    off: ".ch-shutter",
+    beliefs: ".ch-slides",
   };
   const demoed = new Set();
   const DEMO = {
@@ -1893,22 +2087,22 @@ export function mountAbout(root) {
     },
     weekends: async (sec, tr) => {
       const ph = sec.querySelector("[data-confetti]");
-      if (await clickAt(ph, tr, "we actually won this one")) {
-        const r = ph.getBoundingClientRect();
-        burst(r.left + r.width / 2, r.top + r.height * 0.4);
-        ph.classList.add("pin-open");
-        later(() => ph.classList.remove("pin-open"), 3200);
-        ph.classList.remove("popped");
-        void ph.offsetWidth;
-        ph.classList.add("popped");
-      }
+      if (await clickAt(ph, tr, "we actually won this one")) ph.click();
     },
     off: async (sec, tr) => {
-      const go = sec.querySelector(".pile-go");
-      if (await clickAt(go, tr, "watch this")) shuffle(go, false, true);
-      await wait(1500);
-      const tidy = sec.querySelector(".pile-tidy");
-      if (await clickAt(tidy, tr)) shuffle(tidy, true, true);
+      const b = sec.querySelector(".ch-shutter");
+      if (await clickAt(b, tr, "another one?")) b.click();
+    },
+    work: async (sec, tr) => {
+      const jobs = sec.querySelectorAll(".ch-employers button");
+      if (await clickAt(jobs[1], tr, "my first startup internship"))
+        jobs[1].click();
+      await wait(1700);
+      if (await clickAt(jobs[0], tr, "and now, Ode")) jobs[0].click();
+    },
+    beliefs: async (sec, tr) => {
+      const next = sec.querySelector(".ch-slides button:last-of-type");
+      if (await clickAt(next, tr, "October 15, 2025")) next.click();
     },
   };
   // the progress line under the chapter name fills while it lingers
@@ -1951,7 +2145,7 @@ export function mountAbout(root) {
   };
   // while paused, the bar follows you around: Resume picks up from wherever you've wandered
   watchers.push(() => {
-    if (tour >= 0 && !autoOn) showChapter(mostVisible());
+    if (tour >= 0 && !autoOn && !flight) showChapter(mostVisible());
   });
   function resume() {
     autoOn = true;
@@ -1962,11 +2156,16 @@ export function mountAbout(root) {
     else build(CH[tour].id, true);
   }
   async function goChapter(i, auto) {
-    if (i >= CH.length) return stopTour(true);
+    if (i >= CH.length) return visit("hello");
+    releaseHand(CH[Math.max(0, i)].id);
     tour = Math.max(0, i);
     autoOn = auto;
     const run = ++tourRun;
+    chat.classList.remove("on");
+    toggleHist(false);
     const s = CH[tour];
+    $(".ac-sec.reading")?.classList.remove("reading");
+    secEl(s.id).classList.add("reading");
     setMode("tour");
     setPaused(!auto);
     showChapter(tour);
@@ -1974,19 +2173,17 @@ export function mountAbout(root) {
     resetProg();
     select(null);
     warm(s.id);
-    if (CH[tour + 1]) later(() => warm(CH[tour + 1].id), 1500);
-    const flight = fly(chapterView(s));
-    // the hand sets off while the camera is still arriving, so the two read as one motion
+    const upcoming = CH[tour + 1];
+    if (upcoming)
+      later(() => {
+        if (run === tourRun) warm(upcoming.id);
+      }, 1500);
+    const motion = fly(chapterView(s));
     if (!built.has(s.id)) {
-      later(
-        () => {
-          if (alive && run === tourRun) build(s.id, true);
-        },
-        lastFlight * 1000 * 0.55,
-      );
+      build(s.id, true, lastFlight * (phoneMode ? 0.57 : 0.64));
       return;
     }
-    await flight;
+    await motion;
     if (!alive || run !== tourRun) return;
     chapterReady(true);
   }
@@ -2003,7 +2200,7 @@ export function mountAbout(root) {
     );
     goChapter(k < 0 ? 0 : k, true);
   }
-  function stopTour(keep) {
+  function stopTour() {
     tour = -1;
     tourRun++;
     autoOn = false;
@@ -2011,11 +2208,12 @@ export function mountAbout(root) {
     resetProg();
     setMode("free");
     setPaused(false);
-    if (!keep) fitAll();
+    world.removeAttribute("data-reading");
   }
   function skip() {
     userTouched();
-    stopTour(true);
+    stopTour();
+    activeBuild = null;
     cursorRun++;
     epoch++;
     busy = 0;
@@ -2036,43 +2234,65 @@ export function mountAbout(root) {
     say("okay, here’s everything", 2400);
   }
 
+  function visit(id) {
+    userTouched();
+    toggleHist(false);
+    setTool("move");
+    select(null);
+    if (id === "hello") {
+      releaseHand(id);
+      stopTour();
+      if (secEl(id).dataset.state === "ghost") build(id, true);
+      goSection(id);
+      chat.classList.remove("on");
+      setAlexiTool(null);
+      if (!busy) goTo($(".ac-rest"));
+    } else goChapter(TOUR.indexOf(id), false);
+  }
+
   // ---------------- buttons ----------------
   on(root, "click", (e) => {
+    if (e.target.closest("[data-album],.sou-peel")) userTouched();
     const toolBtn = e.target.closest("button[data-tool]");
     if (toolBtn) return setTool(toolBtn.dataset.tool);
+    const winningTicket = e.target.closest("button[data-confetti]");
+    if (winningTicket) {
+      const r = winningTicket.getBoundingClientRect();
+      burst(r.left + r.width / 2, r.top + r.height / 2);
+      winningTicket.classList.remove("popped");
+      void winningTicket.offsetWidth;
+      winningTicket.classList.add("popped");
+      return;
+    }
     const ghost = e.target.closest("[data-build]");
-    if (ghost) {
-      userTouched();
-      const id = ghost.dataset.build;
-      goSection(id).then(() => build(id, true));
-      return;
-    }
+    if (ghost) return visit(ghost.dataset.build);
     const go = e.target.closest("[data-go]");
-    if (go) {
-      userTouched();
-      goSection(go.dataset.go);
-      return;
-    }
+    if (go) return visit(go.dataset.go);
     const b = e.target.closest("[data-act]");
     if (!b) return;
     const a = b.dataset.act;
-    if (a === "play") startTour();
+    if (a === "layers") {
+      const open = root.classList.toggle("layers-open");
+      b.setAttribute("aria-expanded", String(open));
+      goSection(CH[mostVisible()].id);
+    } else if (a === "play") startTour();
     else if (a === "toggle") (autoOn ? pauseAuto : resume)();
     else if (a === "skip") skip();
     else if (a === "restart") {
-      stopTour(true);
+      stopTour();
       unbuildAll();
       goChapter(0, true);
-    } else if (a === "stop") stopTour();
+    } else if (a === "stop") visit("hello");
     else if (a === "next") goChapter(tour + 1, autoOn);
-    else if (a === "prev") goChapter(tour - 1, autoOn);
+    else if (a === "prev")
+      tour <= 1 ? visit("hello") : goChapter(tour - 1, autoOn);
     else if (a === "in") zoomBy(1.4);
     else if (a === "out") zoomBy(1 / 1.4);
     else if (a === "fit") fitAll();
     else if (a === "history") toggleHist();
     else if (a === "delete") del(sel);
     else if (a === "zoomsel" && sel) flyToEl(sel);
-    else if (a === "shuffle" || a === "tidy") shuffle(b, a === "tidy");
+    else if (a === "shuffle" || a === "tidy") shuffle(a === "tidy");
     else if (a === "bio") copyBio(b);
   });
 
@@ -2121,6 +2341,7 @@ export function mountAbout(root) {
   }
   // take a chapter back down to its placeholder
   function unbuildOne(id) {
+    secEl(id).classList.remove("inked");
     if (id === "hello" || !built.has(id)) return;
     const sec = secEl(id);
     built.delete(id);
@@ -2133,7 +2354,7 @@ export function mountAbout(root) {
     sec.dataset.state = "ghost";
     const li = secLayers[id];
     li.classList.add("empty");
-    li.querySelector("small").textContent = "empty";
+    li.querySelector("small").textContent = "+";
     const k = TOUR.indexOf(id);
     for (const j of [k - 1, k]) {
       const seg = segEls[j];
@@ -2150,7 +2371,8 @@ export function mountAbout(root) {
   let histFlyT = null;
   function setVersion(k) {
     // the scrubber takes over: no tour, no hand-building in flight
-    if (tour >= 0) stopTour(true);
+    if (tour >= 0) stopTour();
+    activeBuild = null;
     cursorRun++;
     epoch++;
     busy = 0;
@@ -2199,60 +2421,47 @@ export function mountAbout(root) {
     if (hist.dataset.open === "true") syncHist();
   });
 
-  // the pile toy: scatter the section's photos somewhere new, or put them back
-  const homes = new Map();
-  function shuffle(btn, tidy, byAlexi) {
-    if (!byAlexi) userTouched();
-    const sec = btn.closest("[data-sec]");
-    const s = SEC[sec.dataset.sec];
-    const photos = [...sec.querySelectorAll(".ac-ph")];
-    photos.forEach((ph, k) => {
-      if (!homes.has(ph))
-        homes.set(ph, {
-          l: ph.style.left,
-          t: ph.style.top,
-          r: ph.style.getPropertyValue("--r"),
-        });
-      const home = homes.get(ph);
-      ph.style.setProperty("--d", `${k * 28}ms`);
-      ph.classList.add("flying");
-      if (tidy) {
-        ph.style.left = home.l;
-        ph.style.top = home.t;
-        ph.style.setProperty("--r", home.r);
-      } else {
-        const w = ph.offsetWidth;
-        const h = ph.offsetHeight;
-        ph.style.left = `${Math.round(40 + Math.random() * (s.w - w - 80))}px`;
-        ph.style.top = `${Math.round(60 + Math.random() * (s.h - h - 100))}px`;
-        ph.style.setProperty("--r", `${(Math.random() - 0.5) * 18}deg`);
-        ph.style.zIndex = ++zTop;
-      }
-    });
-    later(
-      () => {
-        for (const ph of photos) ph.classList.remove("flying");
-        placeSel();
-      },
-      900 + photos.length * 28,
-    );
-    if (byAlexi && !tidy) return;
-    say(
-      tidy
-        ? "much better"
-        : ["chaos", "nice", "better, actually", "again?"][
-            Math.floor(Math.random() * 4)
-          ],
-      1800,
-    );
+  // Capture the starting positions before the first drag, so Tidy always brings
+  // prints back to the original composition in either orientation.
+  const prints = [...secEl("off").querySelectorAll(".ch-print")].map((el) => ({
+    el,
+    x: Number.parseFloat(el.style.getPropertyValue("--cx")),
+    y: Number.parseFloat(el.style.getPropertyValue("--cy")),
+    r: el.style.getPropertyValue("--r"),
+    mr: el.style.getPropertyValue("--mr"),
+  }));
+  function shuffle(tidy) {
+    userTouched();
+    select(null);
+    for (const [k, { el, x, y, r, mr }] of prints.entries()) {
+      el.style.setProperty("--d", `${k * 28}ms`);
+      el.classList.add("flying");
+      const dx = tidy ? 0 : (Math.random() - 0.5) * (phoneMode ? 32 : 78);
+      const dy = tidy ? 0 : (Math.random() - 0.5) * (phoneMode ? 55 : 80);
+      movePhoto(el, phoneMode ? dx : x + dx, phoneMode ? dy : y + dy);
+      el.style.setProperty(
+        rotationKey(),
+        tidy ? (phoneMode ? mr : r) : `${(Math.random() - 0.5) * 43}deg`,
+      );
+      el.style.zIndex = tidy ? "" : String(++zTop);
+      later(() => el.classList.remove("flying"), 1050);
+    }
+    say(tidy ? "much better" : "one more?", 1600);
   }
 
   // keep the view steady when the window changes size
   let lastSize = size();
   on(window, "resize", () => {
-    if (layoutFor(vp.clientWidth < 700)) {
+    const here = mostVisible();
+    if (
+      layoutFor(compact()) ||
+      root.classList.contains("at-map") ||
+      !touched ||
+      (tour >= 0 && autoOn)
+    ) {
+      stopAll();
       lastSize = size();
-      const v = chapterView(CH[Math.max(0, mostVisible())]);
+      const v = chapterView(CH[here]);
       Object.assign(cam, v);
       apply();
       return;
@@ -2266,12 +2475,7 @@ export function mountAbout(root) {
   });
 
   // ---------------- arrival: the hello chapter builds itself, the rest wait as ghosts ----------------
-  const firstView = () => {
-    const h = SEC.hello;
-    return phoneMode
-      ? chapterView(h)
-      : frameFor({ x: h.x - 60, y: h.y + 20, w: h.w + 300, h: h.h - 60 });
-  };
+  const firstView = () => chapterView(SEC.hello);
 
   {
     const v = firstView();
@@ -2289,44 +2493,16 @@ export function mountAbout(root) {
     if (arrived || !alive) return;
     arrived = true;
     root.classList.add("in");
-    if (restored) {
-      // a return visit: everything you'd built is here; show you the lot
-      fly(
-        restored === TOUR.length
-          ? frameFor({ x: 0, y: 0, w: WORLD.w, h: WORLD.h }, 40)
-          : firstView(),
-        1.5,
-      );
-      await wait(1100);
-      if (!alive) return;
-      const play = root.querySelector(".ac-play-big");
-      setA(spotOf(play).x + 300, spotOf(play).y + 200);
-      alexi.classList.add("on");
-      goTo(
-        play,
-        restored === TOUR.length
-          ? "welcome back. want to watch it again?"
-          : "welcome back, let’s keep going",
-        3600,
-      );
-      if (!reduce) later(wander, 8000);
-      later(() => hintEl.classList.add("gone"), 9000);
-      return;
-    }
-    fly(firstView(), fromHome ? 0.8 : 1.5);
-    await wait(fromHome ? 60 : 900);
-    const h1 = root.querySelector(".ac-hello h1");
-    const s = spotOf(h1);
-    setA(s.x + (fromHome ? 520 : 260), s.y + (fromHome ? 200 : 340));
+    fly(firstView(), fromHome ? 0.9 : 1.35);
+    const rest = $(".ac-rest");
+    const target = spotOf(rest);
+    setA(target.x + (restored ? 110 : -200), target.y - (restored ? 80 : 230));
     alexi.classList.add("on");
-    await build("hello", true, { wordsIn: fromHome });
+    if (!built.has("hello")) await build("hello", true);
     if (!alive) return;
-    if (tour < 0 && !busy) {
-      const play = root.querySelector(".ac-play-big");
-      goTo(play, "want the tour? i’ll build the rest as we go", 4200);
-    }
-    if (!reduce) later(wander, 8000);
-    later(() => hintEl.classList.add("gone"), 12000);
+    if (tour < 0 && !busy && !touched) goTo(rest);
+    if (!reduce) later(wander, 6800);
+    later(() => hintEl.classList.add("gone"), 14000);
   }
   if (getPreloaderReady()) arrive();
   else
