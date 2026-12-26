@@ -139,6 +139,18 @@ const listed = (item) => !item.draft && !item.hidden;
 const byNewest = (a, b) => new Date(b.date) - new Date(a.date);
 
 const BUILT = {
+  sineguide: {
+    frameColor: "#090b10",
+    points: [
+      "Compare showtimes across Philippine cinemas",
+      "Find seats in the same row where seat maps are available",
+      "Send the screening and suggested seats to the group chat",
+    ],
+    meta: "Cinema guide",
+    when: "Dec 2026",
+    line: "Where can three of us watch a movie and sit together?",
+    note: "May tatlong magkatabi pa ba?",
+  },
   snowsy: {
     points: [
       "Shake a globe to find your own pixel world",
